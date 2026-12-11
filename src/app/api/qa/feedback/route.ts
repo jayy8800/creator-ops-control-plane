@@ -6,7 +6,14 @@ const QaFeedbackRequestSchema = z.object({
   clipId: z.string().min(1),
   creatorHandle: z.string().min(1),
   clipTitle: z.string().min(1),
-  action: z.enum(["request_fix", "approve"]),
+  action: z.enum([
+    "request_fix",
+    "approve",
+    "reject_duplicate",
+    "request_analytics_proof",
+    "spark_renewal_nudge",
+    "sample_nudge",
+  ]),
   message: z.string().min(4).max(1200),
   channelName: z.string().default("#submissions"),
 });
