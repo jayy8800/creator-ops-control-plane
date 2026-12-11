@@ -34,6 +34,9 @@ export default function LandingPage() {
             <a href="#stack" className="hover:text-[#0F172A]">
               Integrations
             </a>
+            <Link href="/submit" className="hover:text-[#0F172A]">
+              Submit Clip
+            </Link>
             <Link href="/portal" className="hover:text-[#0F172A]">
               Creator Portal
             </Link>

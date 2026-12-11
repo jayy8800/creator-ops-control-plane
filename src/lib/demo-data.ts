@@ -3,12 +3,16 @@ import { evaluateVideoBriefCompliance, type VideoQaResult } from "./video-qa";
 
 export interface DemoSubmissionClip {
   id: string;
+  source?: "supabase" | "demo";
   creatorId: string;
   creatorHandle: string;
   socialHandle: string;
   clientName: string;
   briefRef: string;
   clipTitle: string;
+  videoUrl?: string;
+  airtableRecordId?: string | null;
+  reviewNote?: string | null;
   durationLabel: string;
   durationSeconds: number;
   r2ObjectKey: string;
@@ -64,6 +68,8 @@ export interface IntegrationConnection {
 
 export interface WebhookDeliveryLogItem {
   id: string;
+  source?: "supabase" | "demo";
+  submissionId?: string | null;
   provider: "discord" | "airtable" | "viral_app" | "dots";
   eventType: string;
   idempotencyKey: string;

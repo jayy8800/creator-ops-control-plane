@@ -1,10 +1,26 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { sendDiscordQaMessage } from "@/lib/integrations";
+import {
+  logSubmissionToAirtable,
+  sendDiscordQaMessage,
+  type AirtableSubmissionPayload,
+} from "@/lib/integrations";
+import { computeLedgerIdempotencyKey } from "@/lib/payout-engine";
+import {
+  getLiveSubmissionById,
+  insertWebhookDeliveryLog,
+  isUuid,
+  updateLiveSubmissionDecision,
+} from "@/lib/submissions-store";
+import type { WebhookDeliveryLogItem } from "@/lib/demo-data";
 
 const QaFeedbackRequestSchema = z.object({
   clipId: z.string().min(1),
   creatorHandle: z.string().min(1),
+  socialHandle: z.string().optional(),
+  clientName: z.string().optional(),
+  briefRef: z.string().optional(),
+  videoUrl: z.string().optional(),
   clipTitle: z.string().min(1),
   action: z.enum([
     "request_fix",
@@ -18,6 +34,15 @@ const QaFeedbackRequestSchema = z.object({
   channelName: z.string().default("#submissions"),
 });
 
+function actionToQaStatus(
+  action: z.infer<typeof QaFeedbackRequestSchema>["action"]
+): "approved" | "revision_requested" | "rejected_duplicate" | null {
+  if (action === "approve") return "approved";
+  if (action === "request_fix") return "revision_requested";
+  if (action === "reject_duplicate") return "rejected_duplicate";
+  return null;
+}
+
 export async function POST(req: Request) {
   try {
     const json = await req.json();
@@ -30,20 +55,130 @@ export async function POST(req: Request) {
       );
     }
 
-    const delivery = await sendDiscordQaMessage({
-      channelName: parsed.data.channelName,
-      creatorHandle: parsed.data.creatorHandle,
-      clipTitle: parsed.data.clipTitle,
-      message: parsed.data.message,
+    const input = parsed.data;
+    const qaStatus = actionToQaStatus(input.action);
+    const submissionUuid = isUuid(input.clipId) ? input.clipId : null;
+    const existingRow = submissionUuid ? await getLiveSubmissionById(submissionUuid) : null;
+    const reviewedAt = new Date().toISOString();
+
+    const newWebhookLogs: WebhookDeliveryLogItem[] = [];
+
+    // 1. Update Supabase video_submissions immediately if this is a persisted DB row
+    let dbUpdated = false;
+    let dbError: string | undefined;
+    if (submissionUuid && qaStatus) {
+      const res = await updateLiveSubmissionDecision({
+        id: submissionUuid,
+        qaStatus,
+        reviewNote: input.message,
+      });
+      dbUpdated = res.updated;
+      dbError = res.error;
+    }
+
+    // 2. Fire Discord webhook & log exact result into webhook_deliveries
+    const actionLabel =
+      input.action === "approve"
+        ? "APPROVED"
+        : input.action === "request_fix"
+        ? "REVISION REQUESTED"
+        : input.action === "reject_duplicate"
+        ? "DUPLICATE REJECTED"
+        : input.action.toUpperCase();
+
+    const discordPayload = {
+      channelName: input.channelName,
+      creatorHandle: input.creatorHandle,
+      clipTitle: input.clipTitle,
+      actionLabel,
+      message: input.message,
+    };
+
+    const discordRes = await sendDiscordQaMessage(discordPayload);
+    const discordKey = computeLedgerIdempotencyKey([
+      "discord",
+      input.clipId,
+      input.action,
+      reviewedAt,
+    ]).slice(0, 16);
+
+    const discordLog = await insertWebhookDeliveryLog({
+      submissionId: submissionUuid,
+      provider: "discord",
+      eventType: `qa.${input.action}`,
+      idempotencyKey: discordKey,
+      httpStatus: discordRes.httpStatus,
+      status: discordRes.ok ? "delivered" : "failed",
+      latencyMs: discordRes.latencyMs,
+      summary: discordRes.summary,
+      requestPayload: discordPayload,
+      responseBody: discordRes.responseBody,
     });
+    newWebhookLogs.push(discordLog);
+
+    // 3. Log/update row in Airtable for QA decisions (approve / request_fix / reject_duplicate)
+    let airtableRes: Awaited<ReturnType<typeof logSubmissionToAirtable>> | null = null;
+    if (qaStatus) {
+      const airtablePayload: AirtableSubmissionPayload = {
+        submissionId: input.clipId,
+        creatorHandle: existingRow?.creator_handle || input.creatorHandle,
+        socialHandle: existingRow?.social_handle || input.socialHandle || input.creatorHandle,
+        clientName: existingRow?.client_name || input.clientName || "Client Campaign",
+        clipTitle: existingRow?.clip_title || input.clipTitle,
+        briefRef: existingRow?.brief_ref || input.briefRef || "Intake Form",
+        videoUrl: existingRow?.video_url || input.videoUrl || "",
+        qaStatus,
+        reviewNote: input.message,
+        reviewedAt,
+        airtableRecordId: existingRow?.airtable_record_id ?? null,
+      };
+
+      airtableRes = await logSubmissionToAirtable(airtablePayload);
+
+      // Save returned Airtable record ID back to video_submissions so future updates PATCH cleanly
+      if (submissionUuid && airtableRes.ok && airtableRes.externalRecordId) {
+        await updateLiveSubmissionDecision({
+          id: submissionUuid,
+          qaStatus,
+          reviewNote: input.message,
+          airtableRecordId: airtableRes.externalRecordId,
+        });
+      }
+
+      const airtableKey = computeLedgerIdempotencyKey([
+        "airtable",
+        input.clipId,
+        qaStatus,
+        reviewedAt,
+      ]).slice(0, 16);
+
+      const airtableLog = await insertWebhookDeliveryLog({
+        submissionId: submissionUuid,
+        provider: "airtable",
+        eventType: existingRow?.airtable_record_id ? "record.updated" : "record.created",
+        idempotencyKey: airtableKey,
+        httpStatus: airtableRes.httpStatus,
+        status: airtableRes.ok ? "delivered" : "failed",
+        latencyMs: airtableRes.latencyMs,
+        summary: airtableRes.summary,
+        requestPayload: airtablePayload as unknown as Record<string, unknown>,
+        responseBody: airtableRes.responseBody,
+      });
+      newWebhookLogs.push(airtableLog);
+    }
 
     return NextResponse.json({
       ok: true,
-      clipId: parsed.data.clipId,
-      action: parsed.data.action,
-      channelName: parsed.data.channelName,
-      mode: delivery.mode,
-      deliveredAt: delivery.deliveredAt,
+      clipId: input.clipId,
+      action: input.action,
+      channelName: input.channelName,
+      dbUpdated,
+      dbError,
+      mode: discordRes.mode,
+      deliveredAt: discordRes.deliveredAt,
+      discordDelivery: discordRes,
+      airtableDelivery: airtableRes,
+      newWebhookLogs,
     });
   } catch (err) {
     return NextResponse.json(

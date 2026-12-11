@@ -26,6 +26,7 @@ import type {
   ClientMarginRow,
   WeeklyAuditSummary,
 } from "@/lib/payout-engine";
+import type { IntegrationEnvStatus } from "@/lib/supabase-admin";
 
 type WorkspaceView = "qa" | "payouts" | "clients" | "connections";
 type QaSubTab = "queue" | "spark" | "watchlist";
@@ -46,6 +47,9 @@ interface OperatorWorkspaceProps {
   initialWatchlist: SampleWatchlistItem[];
   initialConnections: IntegrationConnection[];
   initialWebhookLogs: WebhookDeliveryLogItem[];
+  envStatus?: IntegrationEnvStatus;
+  liveSubmissionCount?: number;
+  liveDeliveryCount?: number;
 }
 
 function formatMoney(cents: number): string {
@@ -85,6 +89,9 @@ export default function OperatorWorkspace({
   initialWatchlist,
   initialConnections,
   initialWebhookLogs,
+  envStatus,
+  liveSubmissionCount = 0,
+  liveDeliveryCount = 0,
 }: OperatorWorkspaceProps) {
   const [view, setView] = useState<WorkspaceView>("qa");
   const [qaSubTab, setQaSubTab] = useState<QaSubTab>("queue");
@@ -231,6 +238,10 @@ export default function OperatorWorkspace({
           body: JSON.stringify({
             clipId: selectedClip.id,
             creatorHandle: selectedClip.creatorHandle,
+            socialHandle: selectedClip.socialHandle,
+            clientName: selectedClip.clientName,
+            briefRef: selectedClip.briefRef,
+            videoUrl: selectedClip.videoUrl ?? selectedClip.r2ObjectKey,
             clipTitle: selectedClip.clipTitle,
             action,
             message: msg,
@@ -249,17 +260,38 @@ export default function OperatorWorkspace({
                         : action === "reject_duplicate"
                         ? "rejected_duplicate"
                         : "revision_requested",
+                    airtableRecordId:
+                      data.airtableDelivery?.externalRecordId ?? c.airtableRecordId,
                   }
                 : c
             )
           );
-          const actionText =
-            action === "approve"
-              ? `Approved ${selectedClip.clipTitle} and synced to Friday ledger (${data.mode}).`
-              : action === "reject_duplicate"
-              ? `Rejected duplicate hash on ${selectedClip.creatorHandle} (${data.mode}).`
-              : `Sent timestamped revision note to ${selectedClip.creatorHandle} in #submissions (${data.mode}).`;
-          setQaToast(actionText);
+
+          if (Array.isArray(data.newWebhookLogs) && data.newWebhookLogs.length > 0) {
+            setWebhookLogs((prev) => [...data.newWebhookLogs, ...prev]);
+            setConnections((prev) =>
+              prev.map((conn) => {
+                const match = (data.newWebhookLogs as WebhookDeliveryLogItem[]).find(
+                  (w) => w.provider === conn.provider
+                );
+                return match ? { ...conn, lastEventLabel: match.timestampLabel } : conn;
+              })
+            );
+          }
+
+          const parts: string[] = [];
+          if (data.dbUpdated) parts.push("Supabase saved");
+          if (data.discordDelivery) {
+            parts.push(
+              `Discord ${data.discordDelivery.mode === "live" ? `HTTP ${data.discordDelivery.httpStatus}` : "sandbox"}`
+            );
+          }
+          if (data.airtableDelivery) {
+            parts.push(
+              `Airtable ${data.airtableDelivery.mode === "live" ? `HTTP ${data.airtableDelivery.httpStatus}` : "sandbox"}`
+            );
+          }
+          setQaToast(parts.join(" · ") || `Updated ${selectedClip.clipTitle}`);
 
           if (action === "approve" && selectedClip.id === "clip-sofia-hook-b") {
             await runAuditApi({ approveSofiaDraft: true });
@@ -366,20 +398,24 @@ export default function OperatorWorkspace({
         body: JSON.stringify({ provider, action, originalId }),
       });
       const data = await res.json();
-      if (res.ok && data.delivery) {
+      if (data.delivery) {
         setWebhookLogs((prev) => {
           const updated =
-            action === "replay" && originalId
+            action === "replay" && originalId && res.ok
               ? prev.map((w) =>
                   w.id === originalId
-                    ? { ...w, status: "replayed" as const, httpStatus: 200, nextRetryLabel: undefined }
+                    ? { ...w, status: "replayed" as const, nextRetryLabel: undefined }
                     : w
                 )
               : prev;
           return [data.delivery, ...updated];
         });
         setConnections((prev) =>
-          prev.map((c) => (c.provider === provider ? { ...c, lastEventLabel: "Just now" } : c))
+          prev.map((c) =>
+            c.provider === provider
+              ? { ...c, lastEventLabel: data.delivery.timestampLabel || "Just now" }
+              : c
+          )
         );
       }
     } finally {
@@ -541,7 +577,14 @@ export default function OperatorWorkspace({
         </div>
 
         {/* Sidebar Footer */}
-        <div className="hidden border-t border-[#E2E8F0] p-3 text-[12px] lg:block">
+        <div className="hidden space-y-2 border-t border-[#E2E8F0] p-3 text-[12px] lg:block">
+          <Link
+            href="/submit"
+            className="press-btn flex items-center justify-between rounded-xl bg-[#1D4ED8] px-3.5 py-2.5 font-semibold text-white shadow-2xs hover:bg-[#1E40AF]"
+          >
+            <span>+ Submit Creator Clip</span>
+            <ArrowRightIcon className="h-3.5 w-3.5 text-white" />
+          </Link>
           <Link
             href="/portal"
             className="press-btn flex items-center justify-between rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 font-medium text-[#0F172A] shadow-2xs hover:border-[#1D4ED8]"
@@ -553,7 +596,9 @@ export default function OperatorWorkspace({
             <Link href="/" className="hover:text-[#0F172A] hover:underline">
               Overview
             </Link>
-            <span className="font-mono">Week 49 · 2026</span>
+            <span className="font-mono">
+              {envStatus?.supabaseConfigured ? `DB Live (${liveSubmissionCount})` : "Demo Seed"}
+            </span>
           </div>
         </div>
       </aside>
@@ -711,9 +756,16 @@ export default function OperatorWorkspace({
                               <div className="mt-0.5 truncate text-[13px] font-medium text-[#0F172A]">
                                 {clip.clipTitle}
                               </div>
-                              <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] text-[#475569]">
-                                <span>{clip.socialHandle}</span>
-                                <span>{clip.durationLabel}</span>
+                              <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[10px] text-[#475569]">
+                                <span className="truncate">{clip.socialHandle}</span>
+                                <span className="flex shrink-0 items-center gap-1.5">
+                                  {clip.source === "supabase" && (
+                                    <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[9px] font-bold text-[#1D4ED8]">
+                                      LIVE DB
+                                    </span>
+                                  )}
+                                  <span>{clip.durationLabel}</span>
+                                </span>
                               </div>
                             </div>
                           </button>
@@ -1526,9 +1578,47 @@ export default function OperatorWorkspace({
           {/* ============================================================ */}
           {view === "connections" && (
             <div className="space-y-6">
+              {envStatus && (
+                <div className="editorial-panel flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC] px-5 py-3 text-[12px]">
+                  <span className="font-semibold text-[#0F172A]">
+                    Live Pipeline Environment Status
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                        envStatus.supabaseConfigured
+                          ? "bg-[#F0FDF4] text-[#15803D]"
+                          : "bg-[#FFFBEB] text-[#B45309]"
+                      }`}
+                    >
+                      Supabase: {envStatus.supabaseConfigured ? `Live (${liveSubmissionCount} subs / ${liveDeliveryCount} logs)` : "Env unset"}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                        envStatus.discordConfigured
+                          ? "bg-[#F0FDF4] text-[#15803D]"
+                          : "bg-[#FFFBEB] text-[#B45309]"
+                      }`}
+                    >
+                      Discord: {envStatus.discordConfigured ? "Live Webhook" : "Sandbox"}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                        envStatus.airtableConfigured
+                          ? "bg-[#F0FDF4] text-[#15803D]"
+                          : "bg-[#FFFBEB] text-[#B45309]"
+                      }`}
+                    >
+                      Airtable: {envStatus.airtableConfigured ? `Live (${envStatus.airtableTableName})` : "Sandbox"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {connections.map((conn) => {
                   const isConnected = conn.status === "connected";
+                  const isDisconnected = conn.status === "disconnected";
                   return (
                     <div key={conn.id} className="editorial-panel p-5">
                       <div className="flex items-start justify-between gap-2">
@@ -1536,7 +1626,11 @@ export default function OperatorWorkspace({
                           <div className="flex items-center gap-2">
                             <span
                               className={`h-2 w-2 rounded-full ${
-                                isConnected ? "bg-[#15803D]" : "bg-[#B91C1C]"
+                                isConnected
+                                  ? "bg-[#15803D]"
+                                  : isDisconnected
+                                  ? "bg-[#B91C1C]"
+                                  : "bg-[#B45309]"
                               }`}
                             />
                             <h2 className="text-[14px] font-semibold text-[#0F172A]">
@@ -1562,7 +1656,7 @@ export default function OperatorWorkspace({
                       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
                         <button
                           type="button"
-                          disabled={!isConnected || simulatingProvider !== null}
+                          disabled={isDisconnected || simulatingProvider !== null}
                           onClick={() => handleSimulateOrReplayWebhook(conn.provider, "simulate")}
                           className="press-btn inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-[12px] font-medium text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40"
                         >
@@ -1729,6 +1823,11 @@ export default function OperatorWorkspace({
                           <span className="font-mono font-semibold text-[#0F172A]">
                             {log.provider}.{log.eventType}
                           </span>
+                          {log.source === "supabase" && (
+                            <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#1D4ED8]">
+                              LIVE DB
+                            </span>
+                          )}
                           <span className="font-mono text-[10px] text-[#475569]">
                             key:{log.idempotencyKey}
                           </span>
@@ -1751,9 +1850,13 @@ export default function OperatorWorkspace({
                           onClick={() =>
                             handleSimulateOrReplayWebhook(log.provider, "replay", log.id)
                           }
-                          className="press-btn rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-[11px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                          className={`press-btn rounded-full px-3 py-1 text-[11px] font-semibold ${
+                            log.status === "failed"
+                              ? "bg-[#1D4ED8] text-white hover:bg-[#1E40AF]"
+                              : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                          }`}
                         >
-                          Replay
+                          {log.status === "failed" ? "Retry" : "Replay"}
                         </button>
                       </div>
                     </div>
