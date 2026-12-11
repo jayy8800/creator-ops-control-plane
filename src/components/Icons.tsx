@@ -112,3 +112,73 @@ export function RefreshIcon({ className = "h-3.5 w-3.5" }: { className?: string 
     </svg>
   );
 }
+
+export function PlayFrameIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="2.25" y="3" width="11.5" height="10" rx="2" />
+      <path d="M6.75 6.25 10 8l-3.25 1.75v-3.5Z" />
+    </svg>
+  );
+}
+
+export function LedgerIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
+      <path d="M5.5 6h5M5.5 8.5h5M5.5 11h3" />
+    </svg>
+  );
+}
+
+export function ChartBarIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M3 13V8.5M8 13V4M13 13V6.5" />
+    </svg>
+  );
+}
+
+export function PlugIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M6 2.5v3M10 2.5v3M4.5 5.5h7v2.25a3.5 3.5 0 0 1-7 0V5.5ZM8 11.25V14" />
+    </svg>
+  );
+}

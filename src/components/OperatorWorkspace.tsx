@@ -5,9 +5,13 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertIcon,
   ArrowRightIcon,
+  ChartBarIcon,
   CheckIcon,
   ChevronDownIcon,
+  LedgerIcon,
   LockIcon,
+  PlayFrameIcon,
+  PlugIcon,
   RefreshIcon,
 } from "@/components/Icons";
 import type {
@@ -66,6 +70,13 @@ function formatSeconds(sec: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+function getInitials(label: string): string {
+  const clean = label.replace(/^@/, "").replace(/[^a-zA-Z. ]/g, "");
+  const parts = clean.split(/[.\s]+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return clean.slice(0, 2).toUpperCase();
+}
+
 export default function OperatorWorkspace({
   initialClips,
   initialAudit,
@@ -94,11 +105,11 @@ export default function OperatorWorkspace({
   const [qaToast, setQaToast] = useState<string | null>(null);
   const [busyQa, setBusyQa] = useState(false);
 
-  // Spark Radar & Watchlist State
+  // Spark Radar & Watchlist
   const [sparkItems, setSparkItems] = useState<SparkCodeRadarItem[]>(initialSparkRadar);
   const [watchlist, setWatchlist] = useState<SampleWatchlistItem[]>(initialWatchlist);
 
-  // Payout & Rules State
+  // Payout & Rules
   const [audit, setAudit] = useState<WeeklyAuditSummary>(initialAudit);
   const [margins, setMargins] = useState<ClientMarginRow[]>(initialMargins);
   const [rules, setRules] = useState<AgencyPolicyRules>(initialAudit.rulesApplied);
@@ -110,7 +121,7 @@ export default function OperatorWorkspace({
   const [showConfirmPayout, setShowConfirmPayout] = useState(false);
   const [disbursement, setDisbursement] = useState<DisbursementReceipt | null>(null);
 
-  // Connections & Webhooks State
+  // Connections & Webhooks
   const [connections, setConnections] = useState<IntegrationConnection[]>(initialConnections);
   const [webhookLogs, setWebhookLogs] = useState<WebhookDeliveryLogItem[]>(initialWebhookLogs);
   const [disconnectTarget, setDisconnectTarget] = useState<IntegrationConnection | null>(null);
@@ -244,9 +255,9 @@ export default function OperatorWorkspace({
           );
           const actionText =
             action === "approve"
-              ? `Approved ${selectedClip.clipTitle} and synced to Airtable + Friday ledger (${data.mode}).`
+              ? `Approved ${selectedClip.clipTitle} and synced to Friday ledger (${data.mode}).`
               : action === "reject_duplicate"
-              ? `Rejected duplicate hash on ${selectedClip.creatorHandle} and notified #submissions (${data.mode}).`
+              ? `Rejected duplicate hash on ${selectedClip.creatorHandle} (${data.mode}).`
               : `Sent timestamped revision note to ${selectedClip.creatorHandle} in #submissions (${data.mode}).`;
           setQaToast(actionText);
 
@@ -261,7 +272,6 @@ export default function OperatorWorkspace({
     [busyQa, discordDrafts, runAuditApi, selectedClip]
   );
 
-  // Keyboard-first Daily QA hotkeys ([A], [R], [X]) + Escape modal dismiss
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -404,43 +414,57 @@ export default function OperatorWorkspace({
     );
   }, [margins]);
 
+  const clipHasIssue = Boolean(
+    selectedClip && (selectedClip.isDuplicateHash || selectedClip.qaResult.hasBlockingFlag)
+  );
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#111110] lg:flex-row">
-      {/* Dimmed Linear-Style Persistent Left Sidebar */}
-      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#E6E5E0] bg-[#F7F7F4] lg:w-[244px] lg:border-r lg:border-b-0">
+    <div className="flex min-h-screen flex-col bg-[#F5F3EE] text-[#18181B] lg:flex-row">
+      {/* Warm Dimmed Left Sidebar (30% Secondary Stone Surface) */}
+      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#E6E1D6] bg-[#EFECE5] lg:w-[252px] lg:border-r lg:border-b-0">
         <div>
-          {/* Workspace Identity */}
-          <div className="flex items-center justify-between border-b border-[#E6E5E0] px-4 py-3.5">
+          {/* Workspace Header */}
+          <div className="flex items-center justify-between border-b border-[#E2DDD2] px-4 py-4">
             <Link href="/" className="flex items-center gap-2.5" translate="no">
-              <span className="inline-block h-2.5 w-2.5 bg-[#0055FF]" aria-hidden="true" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#3730A3] font-serif text-[17px] italic text-white shadow-xs">
+                C
+              </span>
               <div>
-                <div className="text-[13px] font-semibold leading-tight tracking-[-0.01em] text-[#111110]">
+                <div className="text-[13px] font-semibold leading-tight tracking-[-0.01em] text-[#18181B]">
                   Apex UGC Studio
                 </div>
-                <div className="font-mono text-[10px] text-[#5A5955]">
+                <div className="font-mono text-[10px] text-[#57534E]">
                   {audit.creatorCount} payees · {audit.burnerAccountCount} accounts
                 </div>
               </div>
             </Link>
-            <span className="border border-[#A7F3D0] bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#0D7A4F]">
+            <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#15803D]">
               RLS
             </span>
           </div>
 
           {/* Primary Ritual Navigation */}
-          <nav className="flex flex-row gap-1 overflow-x-auto p-2 lg:flex-col" aria-label="Workspace navigation">
+          <nav
+            className="flex flex-row gap-1 overflow-x-auto p-2.5 lg:flex-col"
+            aria-label="Workspace navigation"
+          >
             <button
               type="button"
               onClick={() => switchView("qa")}
               aria-current={view === "qa" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium ${
+              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${
                 view === "qa"
-                  ? "bg-white text-[#111110] ring-1 ring-[#E6E5E0]"
-                  : "text-[#5A5955] hover:bg-white/60 hover:text-[#111110]"
+                  ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
+                  : "text-[#57534E] hover:bg-white/60 hover:text-[#18181B]"
               }`}
             >
-              <span>Daily QA &amp; Radar</span>
-              <span className="font-mono text-[11px] tabular-nums text-[#C81E1E]">
+              <span className="inline-flex items-center gap-2.5">
+                <PlayFrameIcon
+                  className={`h-4 w-4 ${view === "qa" ? "text-[#3730A3]" : "text-[#78716C]"}`}
+                />
+                <span>Daily QA &amp; Radar</span>
+              </span>
+              <span className="rounded-full bg-[#FFF4ED] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#C2410C]">
                 {pendingQaCount + expiringSparkCount}
               </span>
             </button>
@@ -449,15 +473,20 @@ export default function OperatorWorkspace({
               type="button"
               onClick={() => switchView("payouts")}
               aria-current={view === "payouts" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium ${
+              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${
                 view === "payouts"
-                  ? "bg-white text-[#111110] ring-1 ring-[#E6E5E0]"
-                  : "text-[#5A5955] hover:bg-white/60 hover:text-[#111110]"
+                  ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
+                  : "text-[#57534E] hover:bg-white/60 hover:text-[#18181B]"
               }`}
             >
-              <span>Friday Payout Close</span>
+              <span className="inline-flex items-center gap-2.5">
+                <LedgerIcon
+                  className={`h-4 w-4 ${view === "payouts" ? "text-[#3730A3]" : "text-[#78716C]"}`}
+                />
+                <span>Friday Payout Close</span>
+              </span>
               {audit.exceptions.length > 0 && (
-                <span className="bg-[#FFFBEB] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B45309]">
+                <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B91C1C]">
                   {audit.exceptions.length} held
                 </span>
               )}
@@ -467,51 +496,61 @@ export default function OperatorWorkspace({
               type="button"
               onClick={() => switchView("clients")}
               aria-current={view === "clients" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium ${
+              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${
                 view === "clients"
-                  ? "bg-white text-[#111110] ring-1 ring-[#E6E5E0]"
-                  : "text-[#5A5955] hover:bg-white/60 hover:text-[#111110]"
+                  ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
+                  : "text-[#57534E] hover:bg-white/60 hover:text-[#18181B]"
               }`}
             >
-              <span>Client Margin &amp; Fleet</span>
-              <span className="font-mono text-[11px] tabular-nums text-[#5A5955]">
-                {margins.length}
+              <span className="inline-flex items-center gap-2.5">
+                <ChartBarIcon
+                  className={`h-4 w-4 ${view === "clients" ? "text-[#3730A3]" : "text-[#78716C]"}`}
+                />
+                <span>Client Margin</span>
               </span>
+              <span className="font-mono text-[11px] text-[#78716C]">{margins.length}</span>
             </button>
 
             <button
               type="button"
               onClick={() => switchView("connections")}
               aria-current={view === "connections" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium ${
+              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${
                 view === "connections"
-                  ? "bg-white text-[#111110] ring-1 ring-[#E6E5E0]"
-                  : "text-[#5A5955] hover:bg-white/60 hover:text-[#111110]"
+                  ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
+                  : "text-[#57534E] hover:bg-white/60 hover:text-[#18181B]"
               }`}
             >
-              <span>Connections &amp; Hooks</span>
+              <span className="inline-flex items-center gap-2.5">
+                <PlugIcon
+                  className={`h-4 w-4 ${
+                    view === "connections" ? "text-[#3730A3]" : "text-[#78716C]"
+                  }`}
+                />
+                <span>Connections &amp; Rules</span>
+              </span>
               {failedWebhookCount > 0 ? (
-                <span className="bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#C81E1E]">
+                <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B91C1C]">
                   {failedWebhookCount} err
                 </span>
               ) : (
-                <span className="font-mono text-[10px] text-[#0D7A4F]">OK</span>
+                <span className="font-mono text-[10px] font-semibold text-[#15803D]">OK</span>
               )}
             </button>
           </nav>
         </div>
 
-        {/* Sidebar Footer Links */}
-        <div className="hidden border-t border-[#E6E5E0] p-3 text-[12px] lg:block">
+        {/* Sidebar Footer */}
+        <div className="hidden border-t border-[#E2DDD2] p-3 text-[12px] lg:block">
           <Link
             href="/portal"
-            className="flex items-center justify-between border border-[#E6E5E0] bg-white px-3 py-2 font-medium text-[#111110] hover:border-[#111110]"
+            className="press-btn flex items-center justify-between rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 font-medium text-[#18181B] shadow-2xs hover:border-[#3730A3]"
           >
             <span>Creator Portal View</span>
-            <ArrowRightIcon className="h-3.5 w-3.5 text-[#0055FF]" />
+            <ArrowRightIcon className="h-3.5 w-3.5 text-[#3730A3]" />
           </Link>
-          <div className="mt-2.5 flex items-center justify-between px-1 text-[11px] text-[#5A5955]">
-            <Link href="/" className="hover:text-[#111110] hover:underline">
+          <div className="mt-2.5 flex items-center justify-between px-1 text-[11px] text-[#57534E]">
+            <Link href="/" className="hover:text-[#18181B] hover:underline">
               Overview
             </Link>
             <span className="font-mono">Week 49 · 2026</span>
@@ -519,59 +558,59 @@ export default function OperatorWorkspace({
         </div>
       </aside>
 
-      {/* Main Work Canvas (Pure White, Zero Marketing Fluff) */}
-      <main className="min-w-0 flex-1 bg-[#FFFFFF]">
-        {/* Compact Workspace Top Utility Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E5E0] px-5 py-3">
+      {/* Main Warm Alabaster Canvas (60% Dominant Surface) */}
+      <main className="min-w-0 flex-1">
+        {/* Clean Workspace Header */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E1D6] bg-white/75 px-6 py-4 backdrop-blur-sm">
           <div>
-            <h1 className="text-[16px] font-semibold tracking-[-0.02em] text-[#111110]">
+            <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-[#18181B]">
               {view === "qa" && "Daily QA & Spark Code Radar"}
               {view === "payouts" && "Friday Payout Pre-Flight"}
               {view === "clients" && "Client Margin & Burner Fleet Health"}
               {view === "connections" && "Connections, Webhooks & Agency Rules"}
             </h1>
-            <p className="text-[12px] text-[#5A5955]">
+            <p className="text-[12px] text-[#57534E]">
               {view === "qa" &&
                 "Keyboard triage: press [A] Approve, [R] Send Fix to Discord, [X] Reject Duplicate."}
               {view === "payouts" &&
                 `${audit.periodLabel} · Burner accounts collapsed into legal payees · 2026 OBBBA tax rules active.`}
               {view === "clients" &&
-                "Monday review: live retainer vs committed creator pay, true eCPM, and device account health."}
+                "Monday review: live retainer vs committed creator pay, true eCPM, and device fleet health."}
               {view === "connections" &&
                 "Admin-controlled integrations, live event delivery log with replay, and real-time payout rules."}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden font-mono text-[11px] text-[#5A5955] sm:inline">
-              Attribution lock: {rules.attributionWindowDays}d · Federal 1099:{" "}
+          <div className="flex items-center gap-2.5">
+            <span className="hidden rounded-full border border-[#E6E1D6] bg-[#FAF9F5] px-3 py-1 font-mono text-[11px] text-[#57534E] sm:inline">
+              Lock: {rules.attributionWindowDays}d · Fed 1099:{" "}
               {formatMoney(rules.federal1099ThresholdCents)}
             </span>
             <Link
               href="/portal"
-              className="border border-[#E6E5E0] px-2.5 py-1 text-[12px] font-medium text-[#111110] hover:bg-[#F7F7F4] lg:hidden"
+              className="rounded-full border border-[#D8D1C4] bg-white px-3 py-1 text-[12px] font-medium text-[#18181B] lg:hidden"
             >
               Creator Portal
             </Link>
           </div>
         </div>
 
-        <div className="p-5">
+        <div className="p-5 sm:p-6">
           {/* ============================================================ */}
           {/* VIEW 1: DAILY QA & SPARK RADAR                               */}
           {/* ============================================================ */}
           {view === "qa" && (
-            <div className="space-y-4">
-              {/* Sub-tab Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E5E0] pb-3">
-                <div className="flex items-center gap-1">
+            <div className="space-y-5">
+              {/* Crisp Segmented Sub-Tab Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex flex-wrap gap-1 rounded-xl bg-[#EDE9E0] p-1">
                   <button
                     type="button"
                     onClick={() => setQaSubTab("queue")}
-                    className={`press-btn border px-3 py-1.5 text-[12px] font-medium ${
+                    className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
                       qaSubTab === "queue"
-                        ? "border-[#111110] bg-[#111110] text-white"
-                        : "border-[#E6E5E0] bg-white text-[#5A5955] hover:text-[#111110]"
+                        ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
+                        : "text-[#57534E] hover:text-[#18181B]"
                     }`}
                   >
                     Submission Queue ({clips.length})
@@ -579,15 +618,15 @@ export default function OperatorWorkspace({
                   <button
                     type="button"
                     onClick={() => setQaSubTab("spark")}
-                    className={`press-btn inline-flex items-center gap-1.5 border px-3 py-1.5 text-[12px] font-medium ${
+                    className={`press-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
                       qaSubTab === "spark"
-                        ? "border-[#111110] bg-[#111110] text-white"
-                        : "border-[#E6E5E0] bg-white text-[#5A5955] hover:text-[#111110]"
+                        ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
+                        : "text-[#57534E] hover:text-[#18181B]"
                     }`}
                   >
                     <span>Spark Expiry Radar</span>
                     {expiringSparkCount > 0 && (
-                      <span className="bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#C81E1E]">
+                      <span className="rounded-full bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B91C1C]">
                         {expiringSparkCount} &lt;=7d
                       </span>
                     )}
@@ -595,20 +634,20 @@ export default function OperatorWorkspace({
                   <button
                     type="button"
                     onClick={() => setQaSubTab("watchlist")}
-                    className={`press-btn border px-3 py-1.5 text-[12px] font-medium ${
+                    className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
                       qaSubTab === "watchlist"
-                        ? "border-[#111110] bg-[#111110] text-white"
-                        : "border-[#E6E5E0] bg-white text-[#5A5955] hover:text-[#111110]"
+                        ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
+                        : "text-[#57534E] hover:text-[#18181B]"
                     }`}
                   >
-                    Sample &amp; Streak Watchlist ({watchlist.length})
+                    Sample Watchlist ({watchlist.length})
                   </button>
                 </div>
 
                 {qaToast && (
                   <div
                     aria-live="polite"
-                    className="inline-flex items-center gap-1.5 border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[12px] text-[#0D7A4F]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-3.5 py-1 text-[12px] font-medium text-[#15803D]"
                   >
                     <CheckIcon className="h-3.5 w-3.5" />
                     <span>{qaToast}</span>
@@ -618,24 +657,24 @@ export default function OperatorWorkspace({
 
               {/* Sub-tab A: Submission Queue */}
               {qaSubTab === "queue" && selectedClip && (
-                <div className="grid grid-cols-1 border border-[#E6E5E0] bg-white xl:grid-cols-12">
+                <div className="editorial-panel grid grid-cols-1 overflow-hidden bg-white xl:grid-cols-12">
                   {/* Queue List */}
-                  <div className="border-b border-[#E6E5E0] bg-[#F7F7F4] xl:col-span-3 xl:border-r xl:border-b-0">
-                    <div className="divide-y divide-[#E6E5E0]">
+                  <div className="border-b border-[#ECE8DF] bg-[#FAF9F5] xl:col-span-3 xl:border-r xl:border-b-0">
+                    <div className="divide-y divide-[#ECE8DF]">
                       {clips.map((clip) => {
                         const isSelected = clip.id === selectedClip.id;
                         const badge =
                           clip.qaStatus === "approved"
-                            ? { label: "Approved", cls: "bg-[#ECFDF5] text-[#0D7A4F] border-[#A7F3D0]" }
+                            ? { label: "Approved", cls: "bg-[#ECFDF3] text-[#15803D]" }
                             : clip.qaStatus === "rejected_duplicate"
-                            ? { label: "Dup Rejected", cls: "bg-[#FEF2F2] text-[#C81E1E] border-[#FECACA]" }
+                            ? { label: "Rejected", cls: "bg-[#FEF2F2] text-[#B91C1C]" }
                             : clip.qaStatus === "revision_requested"
-                            ? { label: "Fix Sent", cls: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]" }
+                            ? { label: "Fix Sent", cls: "bg-[#FFF4ED] text-[#C2410C]" }
                             : clip.isDuplicateHash
-                            ? { label: "Duplicate", cls: "bg-[#FEF2F2] text-[#C81E1E] border-[#FECACA]" }
+                            ? { label: "Duplicate", cls: "bg-[#FEF2F2] text-[#B91C1C]" }
                             : clip.qaResult.hasBlockingFlag
-                            ? { label: "1 Flag", cls: "bg-[#FEF2F2] text-[#C81E1E] border-[#FECACA]" }
-                            : { label: "4/4 Pass", cls: "bg-[#ECFDF5] text-[#0D7A4F] border-[#A7F3D0]" };
+                            ? { label: "1 Flag", cls: "bg-[#FFF4ED] text-[#C2410C]" }
+                            : { label: "4/4 Pass", cls: "bg-[#ECFDF3] text-[#15803D]" };
 
                         return (
                           <button
@@ -645,29 +684,37 @@ export default function OperatorWorkspace({
                               setSelectedClipId(clip.id);
                               setPlayheadSec(clip.flaggedSeconds);
                             }}
-                            className={`block w-full px-3.5 py-3 text-left transition-colors ${
+                            className={`flex w-full items-start gap-2.5 px-3.5 py-3.5 text-left transition-colors ${
                               isSelected ? "bg-white" : "hover:bg-white/70"
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[#111110]">
+                            <span
+                              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold ${
+                                isSelected
+                                  ? "bg-[#3730A3] text-white"
+                                  : "bg-[#EDE9E0] text-[#57534E]"
+                              }`}
+                            >
+                              {getInitials(clip.creatorHandle)}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate font-mono text-[12px] font-semibold text-[#18181B]">
+                                  {clip.creatorHandle}
+                                </span>
                                 <span
-                                  className={`h-1.5 w-1.5 rounded-full ${
-                                    isSelected ? "bg-[#0055FF]" : "bg-transparent"
-                                  }`}
-                                />
-                                <span>{clip.creatorHandle}</span>
-                              </span>
-                              <span className={`border px-1.5 py-0.5 text-[10px] font-medium ${badge.cls}`}>
-                                {badge.label}
-                              </span>
-                            </div>
-                            <div className="mt-1 truncate pl-3 text-[13px] font-medium text-[#111110]">
-                              {clip.clipTitle}
-                            </div>
-                            <div className="mt-0.5 flex items-center justify-between pl-3 font-mono text-[10px] text-[#5A5955]">
-                              <span>{clip.socialHandle}</span>
-                              <span>{clip.durationLabel}</span>
+                                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}
+                                >
+                                  {badge.label}
+                                </span>
+                              </div>
+                              <div className="mt-0.5 truncate text-[13px] font-medium text-[#18181B]">
+                                {clip.clipTitle}
+                              </div>
+                              <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] text-[#78716C]">
+                                <span>{clip.socialHandle}</span>
+                                <span>{clip.durationLabel}</span>
+                              </div>
                             </div>
                           </button>
                         );
@@ -675,180 +722,189 @@ export default function OperatorWorkspace({
                     </div>
                   </div>
 
-                  {/* R2 Archived 9:16 Clip Scrubber */}
-                  <div className="flex flex-col justify-between border-b border-[#E6E5E0] p-4 xl:col-span-4 xl:border-r xl:border-b-0">
+                  {/* Real 9:16 UGC Clip Preview (Sofia Photographic Frame + Frosted Controls) */}
+                  <div className="flex flex-col justify-between border-b border-[#ECE8DF] bg-white p-5 xl:col-span-4 xl:border-r xl:border-b-0">
                     <div>
-                      <div className="mb-2.5 flex items-center justify-between">
-                        <span className="font-mono text-[11px] text-[#5A5955]" translate="no">
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <span
+                          className="min-w-0 truncate font-mono text-[11px] text-[#78716C]"
+                          translate="no"
+                        >
                           {selectedClip.r2ObjectKey}
                         </span>
-                        <span className="font-mono text-[11px] tabular-nums text-[#111110]">
+                        <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#18181B]">
                           {formatSeconds(playheadSec)} / {selectedClip.durationLabel}
                         </span>
                       </div>
 
-                      <div className="mx-auto flex aspect-[9/12] max-w-[285px] flex-col justify-between border border-[#111110] bg-[#161614] p-4 text-white">
-                        <div className="flex items-center justify-between font-mono text-[10px]">
-                          <span className="bg-white/10 px-2 py-0.5">
-                            {selectedClip.clientName.toUpperCase()} · R2 ARCHIVED
+                      <div className="relative mx-auto flex aspect-[9/13] max-w-[295px] flex-col justify-between overflow-hidden rounded-2xl border border-[#E6E1D6] bg-[#18181B] p-3.5 text-white shadow-md">
+                        <img
+                          src="/images/creator-clip-sofia.jpg"
+                          alt={`${selectedClip.creatorHandle} draft clip preview`}
+                          width={768}
+                          height={1366}
+                          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#18181B]/65 via-[#18181B]/20 to-[#18181B]/95" />
+
+                        <div className="relative flex items-center justify-between font-mono text-[10px]">
+                          <span className="rounded-full bg-[#18181B]/70 px-2.5 py-1 backdrop-blur-md">
+                            {selectedClip.clientName} · R2
                           </span>
-                          <span className="text-white/75">SHA:{selectedClip.videoSha256.slice(0, 8)}</span>
+                          <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-[#18181B]">
+                            SHA:{selectedClip.videoSha256.slice(0, 6)}
+                          </span>
                         </div>
 
-                        <div className="my-auto space-y-2.5 py-3">
+                        <div className="relative mt-auto space-y-2.5">
                           {selectedClip.isDuplicateHash && (
-                            <div className="border border-[#C81E1E] bg-[#C81E1E]/30 p-2.5 text-[12px]">
-                              <div className="font-mono text-[10px] font-semibold uppercase">
-                                Cross-Account Duplicate Hash
+                            <div className="rounded-xl border border-[#FCA5A5]/60 bg-[#7F1D1D]/90 p-2.5 text-[11px] backdrop-blur-md">
+                              <div className="font-mono text-[10px] font-semibold uppercase text-[#FECACA]">
+                                Duplicate Video Hash
                               </div>
-                              <p className="mt-1 text-white/90">{selectedClip.duplicateMatchRef}</p>
+                              <p className="mt-0.5 text-white/95">{selectedClip.duplicateMatchRef}</p>
                             </div>
                           )}
 
-                          <div className="border border-white/15 bg-white/5 p-3">
-                            <div className="font-mono text-[10px] text-white/65">
-                              {selectedClip.socialHandle} · Frame {formatSeconds(playheadSec)}
-                            </div>
-                            <div className="mt-1 text-[13px] font-medium">
-                              {activeCheckNearPlayhead
-                                ? activeCheckNearPlayhead.title
-                                : "Talking-head + product demo"}
-                            </div>
-                            <div className="mt-0.5 text-[12px] text-white/80">
-                              {activeCheckNearPlayhead
-                                ? activeCheckNearPlayhead.detail
-                                : "Scrub timeline or click any timestamp check."}
-                            </div>
-                          </div>
-
-                          <div
-                            className={`border p-2.5 text-[12px] leading-[1.45] ${
-                              activeCheckNearPlayhead?.status === "flag"
-                                ? "border-[#C81E1E] bg-[#C81E1E]/25"
-                                : "border-white/15 bg-black/50 text-white/90"
-                            }`}
-                          >
-                            &ldquo;{selectedClip.transcriptSnippet}&rdquo;
-                          </div>
-                        </div>
-
-                        <div>
-                          <input
-                            type="range"
-                            min={0}
-                            max={selectedClip.durationSeconds}
-                            value={playheadSec}
-                            onChange={(e) => setPlayheadSec(Number(e.target.value))}
-                            aria-label="Scrub video timeline"
-                            className="h-1.5 w-full cursor-pointer accent-[#0055FF]"
-                          />
-                          <div className="mt-2 flex flex-wrap gap-1">
-                            {selectedClip.qaResult.checks.map((chk) => (
-                              <button
-                                key={`${chk.timestamp}-${chk.title}`}
-                                type="button"
-                                onClick={() => setPlayheadSec(chk.seconds)}
-                                className={`press-btn inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] ${
-                                  chk.status === "flag"
-                                    ? "border-[#C81E1E] bg-[#C81E1E] text-white"
-                                    : "border-white/25 bg-white/10 text-white/90 hover:bg-white/20"
-                                }`}
+                          <div className="rounded-xl border border-white/15 bg-[#18181B]/80 p-3 backdrop-blur-md">
+                            <div className="flex items-center justify-between font-mono text-[10px]">
+                              <span
+                                className={
+                                  activeCheckNearPlayhead?.status === "flag"
+                                    ? "font-semibold text-[#FDBA74]"
+                                    : "text-white/75"
+                                }
                               >
-                                <span>{chk.timestamp}</span>
-                                {chk.status === "flag" ? (
-                                  <AlertIcon className="h-2.5 w-2.5" />
-                                ) : (
-                                  <CheckIcon className="h-2.5 w-2.5" />
-                                )}
-                              </button>
-                            ))}
+                                {activeCheckNearPlayhead
+                                  ? `${activeCheckNearPlayhead.timestamp} · ${activeCheckNearPlayhead.title}`
+                                  : `Frame ${formatSeconds(playheadSec)}`}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[12px] leading-[1.4] text-white/95">
+                              &ldquo;{selectedClip.transcriptSnippet}&rdquo;
+                            </p>
+                          </div>
+
+                          <div className="rounded-xl bg-[#18181B]/75 p-2.5 backdrop-blur-md">
+                            <input
+                              type="range"
+                              min={0}
+                              max={selectedClip.durationSeconds}
+                              value={playheadSec}
+                              onChange={(e) => setPlayheadSec(Number(e.target.value))}
+                              aria-label="Scrub video timeline"
+                              className="h-1.5 w-full cursor-pointer accent-[#818CF8]"
+                            />
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {selectedClip.qaResult.checks.map((chk) => (
+                                <button
+                                  key={`${chk.timestamp}-${chk.title}`}
+                                  type="button"
+                                  onClick={() => setPlayheadSec(chk.seconds)}
+                                  className={`press-btn inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                                    chk.status === "flag"
+                                      ? "bg-[#C2410C] text-white"
+                                      : Math.abs(playheadSec - chk.seconds) <= 1
+                                      ? "bg-[#3730A3] text-white"
+                                      : "bg-white/15 text-white/90 hover:bg-white/25"
+                                  }`}
+                                >
+                                  <span>{chk.timestamp}</span>
+                                  {chk.status === "flag" ? (
+                                    <AlertIcon className="h-2.5 w-2.5" />
+                                  ) : (
+                                    <CheckIcon className="h-2.5 w-2.5" />
+                                  )}
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-[#E6E5E0] pt-2.5 text-[12px] text-[#5A5955]">
+                    <div className="mt-4 flex items-center justify-between border-t border-[#ECE8DF] pt-3 text-[12px] text-[#57534E]">
                       <span>
-                        30d First-Pass Rate:{" "}
-                        <strong className="font-mono text-[#111110]">
+                        30d First-Pass:{" "}
+                        <strong className="font-mono text-[#18181B]">
                           {selectedClip.firstPassApprovalRate}%
                         </strong>
                       </span>
                       <span>
-                        Tax: <strong className="text-[#0D7A4F]">{selectedClip.w9Label}</strong>
+                        Tax: <strong className="text-[#15803D]">{selectedClip.w9Label}</strong>
                       </span>
                     </div>
                   </div>
 
-                  {/* Brief Checklist + Hotkey Actions */}
-                  <div className="flex flex-col justify-between p-4 xl:col-span-5">
+                  {/* Brief Checklist + 60-30-10 Calm Action Buttons */}
+                  <div className="flex flex-col justify-between p-5 xl:col-span-5">
                     <div>
-                      <div className="flex items-center justify-between gap-2 border-b border-[#E6E5E0] pb-3">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#ECE8DF] pb-3.5">
                         <div>
-                          <div className="font-mono text-[11px] text-[#5A5955]">
+                          <div className="font-mono text-[11px] text-[#78716C]">
                             {selectedClip.briefRef} · Burner {selectedClip.socialHandle}
                           </div>
-                          <h2 className="text-[16px] font-semibold text-[#111110]">
+                          <h2 className="mt-0.5 text-[17px] font-semibold text-[#18181B]">
                             {selectedClip.clipTitle}
                           </h2>
                         </div>
                         <span
-                          className={`border px-2 py-0.5 font-mono text-[11px] font-semibold ${
-                            selectedClip.isDuplicateHash || selectedClip.qaResult.hasBlockingFlag
-                              ? "border-[#FECACA] bg-[#FEF2F2] text-[#C81E1E]"
-                              : "border-[#A7F3D0] bg-[#ECFDF5] text-[#0D7A4F]"
+                          className={`rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold ${
+                            clipHasIssue
+                              ? "bg-[#FFF4ED] text-[#C2410C]"
+                              : "bg-[#ECFDF3] text-[#15803D]"
                           }`}
                         >
                           {selectedClip.isDuplicateHash
-                            ? "DUPLICATE HASH"
-                            : `${selectedClip.qaResult.passedCount}/${selectedClip.qaResult.totalChecks} PASS`}
+                            ? "Duplicate Hash"
+                            : `${selectedClip.qaResult.passedCount}/${selectedClip.qaResult.totalChecks} Pass`}
                         </span>
                       </div>
 
-                      <div className="mt-3 divide-y divide-[#E6E5E0] border border-[#E6E5E0]">
+                      <div className="mt-3.5 divide-y divide-[#ECE8DF] overflow-hidden rounded-xl border border-[#E6E1D6]">
                         {selectedClip.qaResult.checks.map((chk) => (
                           <button
                             key={`${selectedClip.id}-${chk.timestamp}-${chk.title}`}
                             type="button"
                             onClick={() => setPlayheadSec(chk.seconds)}
-                            className={`flex w-full items-start gap-2.5 p-2.5 text-left ${
+                            className={`flex w-full items-start gap-3 p-3 text-left transition-colors ${
                               chk.status === "flag"
-                                ? "bg-[#FEF2F2]/75"
-                                : "bg-white hover:bg-[#F7F7F4]"
+                                ? "bg-[#FFF4ED]/65 hover:bg-[#FFF4ED]"
+                                : "bg-white hover:bg-[#FAF9F5]"
                             }`}
                           >
                             <span
-                              className={`shrink-0 border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                              className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                                 chk.status === "flag"
-                                  ? "border-[#C81E1E] bg-[#C81E1E] text-white"
-                                  : "border-[#E6E5E0] bg-[#F7F7F4] text-[#111110]"
+                                  ? "bg-[#C2410C] text-white"
+                                  : "bg-[#F5F3EE] text-[#18181B]"
                               }`}
                             >
                               {chk.timestamp}
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between">
-                                <span className="text-[12px] font-semibold text-[#111110]">
+                                <span className="text-[13px] font-semibold text-[#18181B]">
                                   {chk.title}
                                 </span>
                                 <span
                                   className={`text-[11px] font-semibold ${
-                                    chk.status === "flag" ? "text-[#C81E1E]" : "text-[#0D7A4F]"
+                                    chk.status === "flag" ? "text-[#C2410C]" : "text-[#15803D]"
                                   }`}
                                 >
                                   {chk.status === "flag" ? "Flag" : "Pass"}
                                 </span>
                               </div>
-                              <p className="mt-0.5 text-[12px] text-[#5A5955]">{chk.detail}</p>
+                              <p className="mt-0.5 text-[12px] text-[#57534E]">{chk.detail}</p>
                             </div>
                           </button>
                         ))}
                       </div>
 
-                      <div className="mt-3">
+                      <div className="mt-4">
                         <label
                           htmlFor="qa-discord-msg"
-                          className="mb-1 block text-[12px] font-semibold text-[#111110]"
+                          className="mb-1.5 block text-[12px] font-semibold text-[#18181B]"
                         >
                           Discord Thread Reply (#submissions)
                         </label>
@@ -862,37 +918,48 @@ export default function OperatorWorkspace({
                               [selectedClip.id]: e.target.value,
                             }))
                           }
-                          className="w-full border border-[#E6E5E0] bg-[#F7F7F4] p-2.5 text-[12px] leading-[1.5] text-[#111110] focus:border-[#0055FF] focus:bg-white"
+                          className="w-full rounded-xl border border-[#E6E1D6] bg-[#FAF9F5] p-3 text-[12px] leading-[1.5] text-[#18181B] focus:border-[#3730A3] focus:bg-white"
                         />
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E6E5E0] pt-3">
-                      <button
-                        type="button"
-                        disabled={busyQa}
-                        onClick={() => handleQaDecision("approve")}
-                        className="press-btn inline-flex items-center gap-1.5 bg-[#0D7A4F] px-3.5 py-2 text-[12px] font-medium text-white hover:bg-[#09613E]"
-                      >
-                        <kbd className="border border-white/30 px-1 font-mono text-[10px]">A</kbd>
-                        <span>Approve &amp; Unlock</span>
-                      </button>
+                    {/* 60-30-10 Buttons: ONE Royal Indigo Primary + Quiet Neutral Secondary */}
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#ECE8DF] pt-4">
                       <button
                         type="button"
                         disabled={busyQa}
                         onClick={() => handleQaDecision("request_fix")}
-                        className="press-btn inline-flex items-center gap-1.5 bg-[#0055FF] px-3.5 py-2 text-[12px] font-medium text-white hover:bg-[#0044CC]"
+                        className={`press-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold ${
+                          clipHasIssue
+                            ? "bg-[#3730A3] text-white shadow-xs hover:bg-[#312E81]"
+                            : "border border-[#D8D1C4] bg-white text-[#18181B] hover:bg-[#FAF9F5]"
+                        }`}
                       >
-                        <kbd className="border border-white/30 px-1 font-mono text-[10px]">R</kbd>
-                        <span>Send Fix to Discord</span>
+                        <kbd className="rounded bg-current/15 px-1 font-mono text-[10px]">R</kbd>
+                        <span>Send Fix</span>
                       </button>
+
+                      <button
+                        type="button"
+                        disabled={busyQa}
+                        onClick={() => handleQaDecision("approve")}
+                        className={`press-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold ${
+                          !clipHasIssue
+                            ? "bg-[#3730A3] text-white shadow-xs hover:bg-[#312E81]"
+                            : "border border-[#D8D1C4] bg-white text-[#18181B] hover:border-[#15803D] hover:text-[#15803D]"
+                        }`}
+                      >
+                        <kbd className="rounded bg-current/10 px-1 font-mono text-[10px]">A</kbd>
+                        <span>Approve &amp; Unlock</span>
+                      </button>
+
                       <button
                         type="button"
                         disabled={busyQa}
                         onClick={() => handleQaDecision("reject_duplicate")}
-                        className="press-btn inline-flex items-center gap-1.5 border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-medium text-[#C81E1E] hover:bg-[#C81E1E] hover:text-white"
+                        className="press-btn ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#E6E1D6] bg-[#FAF9F5] px-3 py-2 text-[12px] font-medium text-[#57534E] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                       >
-                        <kbd className="border border-current/30 px-1 font-mono text-[10px]">X</kbd>
+                        <kbd className="rounded bg-black/5 px-1 font-mono text-[10px]">X</kbd>
                         <span>Reject Dup</span>
                       </button>
                     </div>
@@ -902,44 +969,44 @@ export default function OperatorWorkspace({
 
               {/* Sub-tab B: Spark Code Expiry Radar */}
               {qaSubTab === "spark" && (
-                <div className="border border-[#E6E5E0] bg-white">
-                  <div className="flex items-center justify-between border-b border-[#E6E5E0] bg-[#F7F7F4] px-4 py-2.5 text-[12px]">
-                    <span className="font-semibold text-[#111110]">
+                <div className="editorial-panel overflow-hidden bg-white">
+                  <div className="flex items-center justify-between border-b border-[#ECE8DF] bg-[#FAF9F5] px-5 py-3 text-[12px]">
+                    <span className="font-semibold text-[#18181B]">
                       Active Paid TikTok Spark Ads Codes (Auto-warns at T-7d and T-3d)
                     </span>
-                    <span className="text-[#5A5955]">Prevents silent Error 4025 ad shutdowns</span>
+                    <span className="text-[#57534E]">Prevents silent Error 4025 ad shutdowns</span>
                   </div>
-                  <div className="divide-y divide-[#E6E5E0]">
+                  <div className="divide-y divide-[#ECE8DF]">
                     {sparkItems.map((item) => (
                       <div
                         key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+                        className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[14px] font-semibold text-[#111110]">
+                            <span className="text-[14px] font-semibold text-[#18181B]">
                               {item.clipTitle}
                             </span>
-                            <span className="font-mono text-[11px] text-[#5A5955]">
+                            <span className="font-mono text-[11px] text-[#57534E]">
                               {item.creatorHandle}
                             </span>
-                            <span className="border border-[#E6E5E0] bg-[#F7F7F4] px-1.5 py-0.5 font-mono text-[10px] text-[#111110]">
+                            <span className="rounded-md bg-[#F5F3EE] px-2 py-0.5 font-mono text-[10px] text-[#18181B]">
                               {item.sparkCode}
                             </span>
                           </div>
-                          <div className="mt-1 text-[12px] text-[#5A5955]">
+                          <div className="mt-1 text-[12px] text-[#57534E]">
                             {item.activeSpendLabel} · Expires {item.expiresDateLabel}
                           </div>
                         </div>
 
                         <div className="flex items-center gap-3">
                           <span
-                            className={`border px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
                               item.status === "expiring_soon"
-                                ? "border-[#FECACA] bg-[#FEF2F2] text-[#C81E1E]"
+                                ? "bg-[#FEF2F2] text-[#B91C1C]"
                                 : item.status === "renewal_requested"
-                                ? "border-[#BFDBFE] bg-[#EFF6FF] text-[#0055FF]"
-                                : "border-[#A7F3D0] bg-[#ECFDF5] text-[#0D7A4F]"
+                                ? "bg-[#EEF2FF] text-[#3730A3]"
+                                : "bg-[#ECFDF3] text-[#15803D]"
                             }`}
                           >
                             {item.status === "renewal_requested"
@@ -950,9 +1017,9 @@ export default function OperatorWorkspace({
                             <button
                               type="button"
                               onClick={() => handleSparkRenewal(item)}
-                              className="press-btn bg-[#0055FF] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#0044CC]"
+                              className="press-btn rounded-full bg-[#3730A3] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#312E81]"
                             >
-                              Request 60d Renewal in Discord
+                              Request 60d Renewal
                             </button>
                           )}
                         </div>
@@ -964,40 +1031,40 @@ export default function OperatorWorkspace({
 
               {/* Sub-tab C: Sample & Streak Watchlist */}
               {qaSubTab === "watchlist" && (
-                <div className="border border-[#E6E5E0] bg-white">
-                  <div className="border-b border-[#E6E5E0] bg-[#F7F7F4] px-4 py-2.5 text-[12px] font-semibold text-[#111110]">
+                <div className="editorial-panel overflow-hidden bg-white">
+                  <div className="border-b border-[#ECE8DF] bg-[#FAF9F5] px-5 py-3 text-[12px] font-semibold text-[#18181B]">
                     7 / 14 / 21-Day TikTok Shop Sample Follow-ups &amp; Daily Burner Streak Alerts
                   </div>
-                  <div className="divide-y divide-[#E6E5E0]">
+                  <div className="divide-y divide-[#ECE8DF]">
                     {watchlist.map((item) => (
                       <div
                         key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+                        className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-[13px] font-semibold text-[#111110]">
+                            <span className="font-mono text-[13px] font-semibold text-[#18181B]">
                               {item.creatorHandle}
                             </span>
-                            <span className="text-[12px] text-[#5A5955]">{item.clientName}</span>
-                            <span className="border border-[#FDE68A] bg-[#FFFBEB] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B45309]">
+                            <span className="text-[12px] text-[#57534E]">{item.clientName}</span>
+                            <span className="rounded-full bg-[#FFF4ED] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#C2410C]">
                               Day {item.daysElapsed}
                             </span>
                           </div>
-                          <p className="mt-1 text-[12px] text-[#5A5955]">{item.detail}</p>
+                          <p className="mt-1 text-[12px] text-[#57534E]">{item.detail}</p>
                         </div>
 
                         <button
                           type="button"
                           disabled={item.nudged}
                           onClick={() => handleWatchlistNudge(item)}
-                          className={`press-btn px-3 py-1.5 text-[12px] font-medium ${
+                          className={`press-btn rounded-full px-3.5 py-1.5 text-[12px] font-medium ${
                             item.nudged
-                              ? "border border-[#A7F3D0] bg-[#ECFDF5] text-[#0D7A4F]"
-                              : "border border-[#111110] bg-white text-[#111110] hover:bg-[#111110] hover:text-white"
+                              ? "bg-[#ECFDF3] text-[#15803D]"
+                              : "border border-[#D8D1C4] bg-white text-[#18181B] hover:border-[#3730A3] hover:text-[#3730A3]"
                           }`}
                         >
-                          {item.nudged ? "Discord Nudge Sent ✓" : "Send 1-Click Discord Nudge"}
+                          {item.nudged ? "Discord Nudge Sent ✓" : "Send 1-Click Nudge"}
                         </button>
                       </div>
                     ))}
@@ -1012,72 +1079,74 @@ export default function OperatorWorkspace({
           {/* ============================================================ */}
           {view === "payouts" && (
             <div className="space-y-5">
-              {/* Top 4-Cell Bucket Summary + Cash Protected */}
-              <div className="grid grid-cols-2 border border-[#E6E5E0] bg-white lg:grid-cols-4">
-                <div className="border-b border-r border-[#E6E5E0] p-4 lg:border-b-0">
-                  <div className="text-[11px] font-medium text-[#5A5955]">
+              {/* Calm 60-30-10 KPI Row */}
+              <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+                <div className="editorial-panel p-4">
+                  <div className="text-[12px] font-medium text-[#57534E]">
                     Bucket 1 · Ready to Pay
                   </div>
-                  <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-[#0D7A4F]">
+                  <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums text-[#15803D]">
                     {formatMoney(audit.verifiedReadyCents)}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#5A5955]">
+                  <div className="mt-1 text-[11px] text-[#57534E]">
                     {audit.creatorCount - audit.exceptions.length} legal payees cleared
                   </div>
                 </div>
 
-                <div className="border-b border-[#E6E5E0] p-4 lg:border-r lg:border-b-0">
-                  <div className="text-[11px] font-medium text-[#5A5955]">
+                <div className="editorial-panel p-4">
+                  <div className="text-[12px] font-medium text-[#57534E]">
                     Bucket 2 · Hold for Audit
                   </div>
-                  <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-[#C81E1E]">
+                  <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums text-[#B91C1C]">
                     {formatMoney(audit.fraudHeldCents)}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#5A5955]">
+                  <div className="mt-1 text-[11px] text-[#57534E]">
                     2+ signals required (zero false holds)
                   </div>
                 </div>
 
-                <div className="border-r border-[#E6E5E0] p-4">
-                  <div className="text-[11px] font-medium text-[#5A5955]">
+                <div className="editorial-panel p-4">
+                  <div className="text-[12px] font-medium text-[#57534E]">
                     Bucket 3 · Compliance Blocked
                   </div>
-                  <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-[#B45309]">
+                  <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums text-[#C2410C]">
                     {formatMoney(audit.taxHeldCents)}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#5A5955]">
+                  <div className="mt-1 text-[11px] text-[#57534E]">
                     2026 Fed {formatMoney(rules.federal1099ThresholdCents)} / State{" "}
                     {formatMoney(rules.stateTaxThresholdCents)}
                   </div>
                 </div>
 
-                <div className="bg-[#F7F7F4] p-4">
-                  <div className="text-[11px] font-medium text-[#5A5955]">
+                <div className="rounded-2xl bg-[#1E1B4B] p-4 text-white shadow-sm">
+                  <div className="text-[12px] font-medium text-[#C7D2FE]">
                     Cash Protected This Cycle
                   </div>
-                  <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-[#111110]">
+                  <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums">
                     {formatMoney(audit.cashProtectedCents)}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#5A5955]">
+                  <div className="mt-1 text-[11px] text-[#C7D2FE]/80">
                     Gross batch: {formatMoney(audit.totalBatchCents)}
                   </div>
                 </div>
               </div>
 
               {/* Action Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border border-[#E6E5E0] bg-[#F7F7F4] px-4 py-3">
-                <div className="text-[12px] text-[#5A5955]">
-                  <strong className="text-[#111110]">{audit.burnerAccountCount} burner accounts</strong>{" "}
+              <div className="editorial-panel flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F5] px-5 py-3.5">
+                <div className="text-[13px] text-[#57534E]">
+                  <strong className="text-[#18181B]">
+                    {audit.burnerAccountCount} burner accounts
+                  </strong>{" "}
                   rolled up into{" "}
-                  <strong className="text-[#111110]">{audit.creatorCount} legal payees</strong>.
-                  Zero cash moves until you confirm below.
+                  <strong className="text-[#18181B]">{audit.creatorCount} legal payees</strong>.
+                  Zero cash moves until you confirm.
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     disabled={auditing}
                     onClick={() => runAuditApi({})}
-                    className="press-btn border border-[#111110] bg-white px-3 py-1.5 text-[12px] font-medium text-[#111110] hover:bg-[#111110] hover:text-white"
+                    className="press-btn rounded-full border border-[#D8D1C4] bg-white px-4 py-1.5 text-[12px] font-semibold text-[#18181B] hover:border-[#18181B]"
                   >
                     {auditing ? "Recalculating…" : "Re-Run Audit"}
                   </button>
@@ -1085,7 +1154,7 @@ export default function OperatorWorkspace({
                     type="button"
                     disabled={auditing}
                     onClick={() => setShowConfirmPayout(true)}
-                    className="press-btn inline-flex items-center gap-1.5 bg-[#0055FF] px-4 py-1.5 text-[12px] font-medium text-white hover:bg-[#0044CC]"
+                    className="press-btn inline-flex items-center gap-1.5 rounded-full bg-[#3730A3] px-4 py-1.5 text-[12px] font-semibold text-white shadow-xs hover:bg-[#312E81]"
                   >
                     <span>
                       Review &amp; Release Batch ({formatMoney(audit.verifiedReadyCents)})
@@ -1098,44 +1167,38 @@ export default function OperatorWorkspace({
               {disbursement && (
                 <div
                   aria-live="polite"
-                  className="border border-[#A7F3D0] bg-[#ECFDF5] p-4 text-[12px] text-[#0D7A4F]"
+                  className="rounded-2xl border border-[#BBF7D0] bg-[#ECFDF3] p-4 text-[13px] text-[#14532D]"
                 >
                   <div className="flex items-center justify-between font-semibold">
                     <span className="inline-flex items-center gap-1.5">
-                      <CheckIcon className="h-4 w-4" />
+                      <CheckIcon className="h-4 w-4 text-[#15803D]" />
                       <span>
                         Verified Batch Released: {formatMoney(disbursement.totalRosterVerifiedCents)}{" "}
                         queued via {disbursement.rail}
                       </span>
                     </span>
-                    <span className="font-mono uppercase">{disbursement.mode}</span>
+                    <span className="font-mono text-[11px] uppercase">{disbursement.mode}</span>
                   </div>
-                  <p className="mt-1">
-                    Every creator in Ready to Pay now sees &ldquo;Approved · Arriving Friday&rdquo;
-                    on their magic-link portal. Quarantined dollars ({formatMoney(audit.cashProtectedCents)})
-                    were hard-excluded.
+                  <p className="mt-1 text-[12px] text-[#166534]">
+                    Every cleared creator now sees &ldquo;Arriving Friday&rdquo; on their portal.
+                    Quarantined dollars ({formatMoney(audit.cashProtectedCents)}) stayed locked.
                   </p>
                 </div>
               )}
 
-              {/* Exception Triage Cards */}
+              {/* Exception Triage Cards (Quiet White Surface + Subtle Semantic Accent) */}
               {audit.exceptions.length > 0 && (
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   {audit.exceptions.map((ex) => {
                     const isFraud = ex.code === "HOLD_FOR_AUDIT";
                     return (
-                      <div
-                        key={`${ex.creatorId}-${ex.code}`}
-                        className={`border p-4 ${
-                          isFraud
-                            ? "border-[#FECACA] bg-[#FEF2F2]"
-                            : "border-[#FDE68A] bg-[#FFFBEB]"
-                        }`}
-                      >
+                      <div key={`${ex.creatorId}-${ex.code}`} className="editorial-panel p-5">
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[10px] font-semibold text-white ${
-                              isFraud ? "bg-[#C81E1E]" : "bg-[#B45309]"
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                              isFraud
+                                ? "bg-[#FEF2F2] text-[#B91C1C]"
+                                : "bg-[#FFF4ED] text-[#C2410C]"
                             }`}
                           >
                             <AlertIcon className="h-3 w-3" />
@@ -1143,28 +1206,23 @@ export default function OperatorWorkspace({
                           </span>
                           <span
                             className={`font-mono text-[15px] font-semibold tabular-nums ${
-                              isFraud ? "text-[#C81E1E]" : "text-[#B45309]"
+                              isFraud ? "text-[#B91C1C]" : "text-[#C2410C]"
                             }`}
                           >
                             {formatMoney(ex.heldCents)} held
                           </span>
                         </div>
 
-                        <h3 className="mt-2 text-[14px] font-semibold text-[#111110]">
+                        <h3 className="mt-2.5 text-[14px] font-semibold text-[#18181B]">
                           {ex.headline}
                         </h3>
-                        <ul className="mt-2 space-y-1 text-[12px]">
+                        <ul className="mt-2 space-y-1 text-[12px] text-[#57534E]">
                           {ex.signals.map((sig) => (
-                            <li
-                              key={sig}
-                              className={isFraud ? "text-[#7F1D1D]" : "text-[#78350F]"}
-                            >
-                              · {sig}
-                            </li>
+                            <li key={sig}>· {sig}</li>
                           ))}
                         </ul>
 
-                        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                        <div className="mt-4 flex flex-wrap items-center gap-3">
                           {isFraud && ex.analyticsProofPrompt && (
                             <button
                               type="button"
@@ -1177,10 +1235,10 @@ export default function OperatorWorkspace({
                                   ex.analyticsProofPrompt!
                                 )
                               }
-                              className="press-btn bg-[#C81E1E] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#991B1B] disabled:opacity-60"
+                              className="press-btn rounded-full bg-[#18181B] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#3730A3] disabled:opacity-60"
                             >
                               {proofRequestedFor[ex.creatorId]
-                                ? "15s Analytics Request Sent in Discord ✓"
+                                ? "15s Analytics Request Sent ✓"
                                 : "Request 15s Live Analytics Recording"}
                             </button>
                           )}
@@ -1189,16 +1247,16 @@ export default function OperatorWorkspace({
                               type="button"
                               disabled={auditing}
                               onClick={() => runAuditApi({ devonW9Submitted: true })}
-                              className="press-btn border border-[#B45309] bg-white px-3 py-1.5 text-[12px] font-medium text-[#B45309] hover:bg-[#B45309] hover:text-white"
+                              className="press-btn rounded-full bg-[#3730A3] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#312E81]"
                             >
                               Simulate Devon Signs W-9 (Release $640)
                             </button>
                           )}
                           <Link
                             href={`/portal?creator=${ex.creatorId}`}
-                            className="text-[12px] font-medium text-[#111110] underline"
+                            className="text-[12px] font-semibold text-[#3730A3] hover:underline"
                           >
-                            Inspect Creator Portal
+                            Inspect Portal →
                           </Link>
                         </div>
                       </div>
@@ -1208,50 +1266,53 @@ export default function OperatorWorkspace({
               )}
 
               {/* Legal Payee Rollup Ledger Table */}
-              <div className="overflow-x-auto border border-[#E6E5E0] bg-white">
+              <div className="editorial-panel overflow-x-auto bg-white">
                 <table className="w-full min-w-[880px] border-collapse text-left text-[13px]">
                   <thead>
-                    <tr className="border-b border-[#E6E5E0] bg-[#F7F7F4] text-[11px] font-medium text-[#5A5955]">
-                      <th className="px-4 py-2.5">Legal Payee &amp; Burner Fleet</th>
-                      <th className="px-3 py-2.5">Tax Form</th>
-                      <th className="px-3 py-2.5 text-right">Clips</th>
-                      <th className="px-3 py-2.5 text-right">Verified Views</th>
-                      <th className="px-3 py-2.5 text-right">Base + Bonus</th>
-                      <th className="px-3 py-2.5 text-right">Held</th>
-                      <th className="px-3 py-2.5 text-right">Ready to Pay</th>
-                      <th className="px-4 py-2.5">Bucket</th>
+                    <tr className="border-b border-[#ECE8DF] bg-[#FAF9F5] text-[11px] font-medium text-[#57534E]">
+                      <th className="px-4 py-3">Legal Payee &amp; Burner Fleet</th>
+                      <th className="px-3 py-3">Tax Form</th>
+                      <th className="px-3 py-3 text-right">Clips</th>
+                      <th className="px-3 py-3 text-right">Verified Views</th>
+                      <th className="px-3 py-3 text-right">Base + Bonus</th>
+                      <th className="px-3 py-3 text-right">Held</th>
+                      <th className="px-3 py-3 text-right">Ready to Pay</th>
+                      <th className="px-4 py-3">Bucket</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E6E5E0]">
+                  <tbody className="divide-y divide-[#ECE8DF]">
                     {audit.creators.map((c) => {
                       const isExpanded = expandedPayeeId === c.creatorId;
                       const held = c.fraudHeldCents + c.taxHeldCents;
                       const bucketCls =
                         c.bucket === "READY_TO_PAY"
-                          ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#0D7A4F]"
+                          ? "bg-[#ECFDF3] text-[#15803D]"
                           : c.bucket === "HOLD_FOR_AUDIT"
-                          ? "border-[#FECACA] bg-[#FEF2F2] text-[#C81E1E]"
-                          : "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]";
+                          ? "bg-[#FEF2F2] text-[#B91C1C]"
+                          : "bg-[#FFF4ED] text-[#C2410C]";
 
                       return (
                         <React.Fragment key={c.creatorId}>
-                          <tr className={isExpanded ? "bg-[#F7F7F4]" : "hover:bg-[#F7F7F4]/60"}>
-                            <td className="px-4 py-3">
+                          <tr className={isExpanded ? "bg-[#FAF9F5]" : "hover:bg-[#FAF9F5]/65"}>
+                            <td className="px-4 py-3.5">
                               <button
                                 type="button"
                                 aria-expanded={isExpanded}
                                 onClick={() => setExpandedPayeeId(isExpanded ? null : c.creatorId)}
-                                className="flex items-start gap-2 text-left"
+                                className="flex items-center gap-2.5 text-left"
                               >
                                 <ChevronDownIcon
                                   rotated={isExpanded}
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5A5955]"
+                                  className="h-3.5 w-3.5 shrink-0 text-[#78716C]"
                                 />
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] font-mono text-[10px] font-semibold text-[#3730A3]">
+                                  {getInitials(c.displayName)}
+                                </span>
                                 <div>
-                                  <div className="font-medium text-[#111110]">
+                                  <div className="font-semibold text-[#18181B]">
                                     {c.legalEntityName}
                                   </div>
-                                  <div className="font-mono text-[11px] text-[#5A5955]">
+                                  <div className="font-mono text-[11px] text-[#57534E]">
                                     {c.socialAccounts.length} account
                                     {c.socialAccounts.length > 1 ? "s" : ""} ·{" "}
                                     {c.payoutRail.toUpperCase()} ···· {c.payoutLast4}
@@ -1259,37 +1320,37 @@ export default function OperatorWorkspace({
                                 </div>
                               </button>
                             </td>
-                            <td className="px-3 py-3 font-mono text-[11px]">
+                            <td className="px-3 py-3.5 font-mono text-[11px]">
                               {c.w9Status === "verified" ? (
-                                <span className="text-[#0D7A4F] uppercase">
+                                <span className="font-semibold uppercase text-[#15803D]">
                                   {c.taxFormType} ✓
                                 </span>
                               ) : (
-                                <span className="font-semibold text-[#B45309]">MISSING</span>
+                                <span className="font-semibold text-[#C2410C]">MISSING</span>
                               )}
                             </td>
-                            <td className="px-3 py-3 text-right font-mono tabular-nums">
+                            <td className="px-3 py-3.5 text-right font-mono tabular-nums">
                               {c.approvedVideoCount}
                             </td>
-                            <td className="px-3 py-3 text-right font-mono tabular-nums">
+                            <td className="px-3 py-3.5 text-right font-mono tabular-nums">
                               {c.verifiedViews.toLocaleString("en-US")}
                             </td>
-                            <td className="px-3 py-3 text-right font-mono tabular-nums">
+                            <td className="px-3 py-3.5 text-right font-mono tabular-nums">
                               {formatMoney(c.grossCalculatedCents)}
                             </td>
                             <td
-                              className={`px-3 py-3 text-right font-mono tabular-nums ${
-                                held > 0 ? "font-semibold text-[#C81E1E]" : "text-[#5A5955]"
+                              className={`px-3 py-3.5 text-right font-mono tabular-nums ${
+                                held > 0 ? "font-semibold text-[#B91C1C]" : "text-[#78716C]"
                               }`}
                             >
                               {held > 0 ? `-${formatMoney(held)}` : "$0.00"}
                             </td>
-                            <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums">
+                            <td className="px-3 py-3.5 text-right font-mono font-semibold tabular-nums text-[#18181B]">
                               {formatMoney(c.readyToPayCents)}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="px-4 py-3.5">
                               <span
-                                className={`inline-block border px-2 py-0.5 font-mono text-[10px] font-semibold ${bucketCls}`}
+                                className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${bucketCls}`}
                               >
                                 {c.bucket}
                               </span>
@@ -1297,46 +1358,47 @@ export default function OperatorWorkspace({
                           </tr>
 
                           {isExpanded && (
-                            <tr className="bg-[#F7F7F4]/80">
-                              <td colSpan={8} className="px-4 py-3">
-                                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5A5955]">
+                            <tr className="bg-[#FAF9F5]">
+                              <td colSpan={8} className="px-5 py-3.5">
+                                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534E]">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <span>Burner fleet rolled up:</span>
                                     {c.socialAccounts.map((acc) => (
                                       <span
                                         key={acc.handle}
-                                        className="border border-[#E6E5E0] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#111110]"
+                                        className="rounded-md border border-[#E6E1D6] bg-white px-2 py-0.5 font-mono text-[10px] text-[#18181B]"
                                       >
                                         {acc.handle} ({acc.healthStatus})
                                       </span>
                                     ))}
                                   </div>
                                   <span className="font-mono">
-                                    Batch key: <strong className="text-[#111110]">{c.idempotencyKey}</strong>
+                                    Batch key:{" "}
+                                    <strong className="text-[#18181B]">{c.idempotencyKey}</strong>
                                   </span>
                                 </div>
-                                <div className="divide-y divide-[#E6E5E0] border border-[#E6E5E0] bg-white">
+                                <div className="divide-y divide-[#ECE8DF] overflow-hidden rounded-xl border border-[#E6E1D6] bg-white">
                                   {c.videos.map((v) => (
                                     <div
                                       key={v.videoId}
-                                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
+                                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[12px]"
                                     >
                                       <div>
-                                        <span className="font-medium text-[#111110]">
+                                        <span className="font-medium text-[#18181B]">
                                           {v.clipTitle}
                                         </span>
-                                        <span className="ml-2 font-mono text-[11px] text-[#5A5955]">
-                                          {v.socialHandle} · {v.views.toLocaleString("en-US")} views ·{" "}
-                                          {v.lockStatus}
+                                        <span className="ml-2 font-mono text-[11px] text-[#78716C]">
+                                          {v.socialHandle} · {v.views.toLocaleString("en-US")} views
+                                          · {v.lockStatus}
                                         </span>
                                       </div>
                                       <div className="flex items-center gap-3 font-mono tabular-nums">
                                         {v.heldCents > 0 && (
-                                          <span className="font-semibold text-[#C81E1E]">
+                                          <span className="font-semibold text-[#B91C1C]">
                                             Held {formatMoney(v.heldCents)}
                                           </span>
                                         )}
-                                        <span className="font-semibold">
+                                        <span className="font-semibold text-[#18181B]">
                                           {formatMoney(v.totalPayableCents)}
                                         </span>
                                       </div>
@@ -1360,46 +1422,44 @@ export default function OperatorWorkspace({
           {/* ============================================================ */}
           {view === "clients" && (
             <div className="space-y-5">
-              {/* Fleet Health Strip */}
-              <div className="grid grid-cols-1 border border-[#E6E5E0] bg-white sm:grid-cols-3">
-                <div className="border-b border-[#E6E5E0] p-4 sm:border-r sm:border-b-0">
-                  <div className="text-[11px] font-medium text-[#5A5955]">Active Burner Accounts</div>
-                  <div className="mt-1 font-mono text-[24px] font-semibold tabular-nums text-[#0D7A4F]">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                <div className="editorial-panel p-5">
+                  <div className="text-[12px] font-medium text-[#57534E]">Active Burner Fleet</div>
+                  <div className="mt-1.5 font-mono text-[28px] font-semibold tabular-nums text-[#15803D]">
                     {totalBurnersSummary.active}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#5A5955]">
+                  <div className="mt-0.5 text-[12px] text-[#57534E]">
                     Healthy rolling 5-video avg (&gt;1,000 views)
                   </div>
                 </div>
-                <div className="border-b border-[#E6E5E0] p-4 sm:border-r sm:border-b-0">
-                  <div className="text-[11px] font-medium text-[#5A5955]">Warming Fleet</div>
-                  <div className="mt-1 font-mono text-[24px] font-semibold tabular-nums text-[#0055FF]">
+                <div className="editorial-panel p-5">
+                  <div className="text-[12px] font-medium text-[#57534E]">Warming Fleet</div>
+                  <div className="mt-1.5 font-mono text-[28px] font-semibold tabular-nums text-[#3730A3]">
                     {totalBurnersSummary.warming}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#5A5955]">
-                    New dedicated devices in 7-day warmup
+                  <div className="mt-0.5 text-[12px] text-[#57534E]">
+                    Dedicated devices in 7-day warmup
                   </div>
                 </div>
-                <div className="bg-[#FEF2F2]/50 p-4">
-                  <div className="text-[11px] font-medium text-[#7F1D1D]">
+                <div className="editorial-panel border-[#FECACA] bg-[#FEF2F2]/40 p-5">
+                  <div className="text-[12px] font-medium text-[#991B1B]">
                     Shadowbanned (&lt;200 views avg)
                   </div>
-                  <div className="mt-1 font-mono text-[24px] font-semibold tabular-nums text-[#C81E1E]">
+                  <div className="mt-1.5 font-mono text-[28px] font-semibold tabular-nums text-[#B91C1C]">
                     {totalBurnersSummary.shadowbanned}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#7F1D1D]">
-                    Rotate off active retainers before SLA slips
+                  <div className="mt-0.5 text-[12px] text-[#7F1D1D]">
+                    Rotate off retainers before SLA slips
                   </div>
                 </div>
               </div>
 
-              {/* Per-Client Live P&L Table */}
-              <div className="overflow-x-auto border border-[#E6E5E0] bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E5E0] bg-[#F7F7F4] px-4 py-2.5 text-[12px]">
-                  <span className="font-semibold text-[#111110]">
+              <div className="editorial-panel overflow-x-auto bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECE8DF] bg-[#FAF9F5] px-5 py-3 text-[12px]">
+                  <span className="font-semibold text-[#18181B]">
                     Weekly Client Margin &amp; SLA Performance (Monday Review)
                   </span>
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-[#5A5955]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-[#57534E]">
                     <input
                       type="checkbox"
                       checked={rules.excludeUnder1kViewsFromEcpm}
@@ -1411,7 +1471,7 @@ export default function OperatorWorkspace({
                           },
                         })
                       }
-                      className="accent-[#0055FF]"
+                      className="accent-[#3730A3]"
                     />
                     <span>Exclude &lt;1,000-view posts from SLA eCPM</span>
                   </label>
@@ -1419,39 +1479,39 @@ export default function OperatorWorkspace({
 
                 <table className="w-full min-w-[780px] border-collapse text-left text-[13px]">
                   <thead>
-                    <tr className="border-b border-[#E6E5E0] text-[11px] font-medium text-[#5A5955]">
-                      <th className="px-4 py-2.5">Client Account</th>
-                      <th className="px-3 py-2.5 text-right">Monthly Retainer</th>
-                      <th className="px-3 py-2.5 text-right">Weekly Creator Pay</th>
-                      <th className="px-3 py-2.5 text-right">Gross Margin</th>
-                      <th className="px-3 py-2.5 text-right">Verified Views</th>
-                      <th className="px-3 py-2.5 text-right">True eCPM</th>
-                      <th className="px-4 py-2.5 text-right">Fleet (Act / Warm / Ban)</th>
+                    <tr className="border-b border-[#ECE8DF] text-[11px] font-medium text-[#57534E]">
+                      <th className="px-5 py-3">Client Account</th>
+                      <th className="px-3 py-3 text-right">Monthly Retainer</th>
+                      <th className="px-3 py-3 text-right">Weekly Creator Pay</th>
+                      <th className="px-3 py-3 text-right">Gross Margin</th>
+                      <th className="px-3 py-3 text-right">Verified Views</th>
+                      <th className="px-3 py-3 text-right">True eCPM</th>
+                      <th className="px-5 py-3 text-right">Fleet (Act / Warm / Ban)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E6E5E0]">
+                  <tbody className="divide-y divide-[#ECE8DF]">
                     {margins.map((m) => (
-                      <tr key={m.clientId} className="hover:bg-[#F7F7F4]/60">
-                        <td className="px-4 py-3 font-semibold text-[#111110]">{m.clientName}</td>
-                        <td className="px-3 py-3 text-right font-mono tabular-nums">
+                      <tr key={m.clientId} className="hover:bg-[#FAF9F5]">
+                        <td className="px-5 py-3.5 font-semibold text-[#18181B]">{m.clientName}</td>
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums">
                           {formatMoney(m.monthlyRetainerCents)}
                         </td>
-                        <td className="px-3 py-3 text-right font-mono tabular-nums">
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums">
                           {formatMoney(m.committedCreatorPayCents)}
                         </td>
-                        <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-[#0D7A4F]">
+                        <td className="px-3 py-3.5 text-right font-mono font-semibold tabular-nums text-[#15803D]">
                           {m.grossMarginPct.toFixed(1)}%
                         </td>
-                        <td className="px-3 py-3 text-right font-mono tabular-nums">
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums">
                           {formatCompactViews(m.verifiedViews)}
                         </td>
-                        <td className="px-3 py-3 text-right font-mono tabular-nums">
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums">
                           {formatMoney(m.trueEcpmCents)}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono text-[12px] tabular-nums">
-                          <span className="text-[#0D7A4F]">{m.activeBurners}</span> /{" "}
-                          <span className="text-[#0055FF]">{m.warmingBurners}</span> /{" "}
-                          <span className="text-[#C81E1E]">{m.shadowbannedBurners}</span>
+                        <td className="px-5 py-3.5 text-right font-mono text-[12px] tabular-nums">
+                          <span className="text-[#15803D]">{m.activeBurners}</span> /{" "}
+                          <span className="text-[#3730A3]">{m.warmingBurners}</span> /{" "}
+                          <span className="text-[#B91C1C]">{m.shadowbannedBurners}</span>
                         </td>
                       </tr>
                     ))}
@@ -1466,46 +1526,45 @@ export default function OperatorWorkspace({
           {/* ============================================================ */}
           {view === "connections" && (
             <div className="space-y-6">
-              {/* 4 Connected Stack Adapters (Mercury / Linear / Attio Pattern) */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {connections.map((conn) => {
                   const isConnected = conn.status === "connected";
                   return (
-                    <div key={conn.id} className="border border-[#E6E5E0] bg-white p-4">
+                    <div key={conn.id} className="editorial-panel p-5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
                             <span
                               className={`h-2 w-2 rounded-full ${
-                                isConnected ? "bg-[#0D7A4F]" : "bg-[#C81E1E]"
+                                isConnected ? "bg-[#15803D]" : "bg-[#B91C1C]"
                               }`}
                             />
-                            <h2 className="text-[14px] font-semibold text-[#111110]">
+                            <h2 className="text-[14px] font-semibold text-[#18181B]">
                               {conn.name}
                             </h2>
                           </div>
-                          <p className="mt-1 text-[12px] text-[#5A5955]">{conn.role}</p>
+                          <p className="mt-1 text-[12px] text-[#57534E]">{conn.role}</p>
                         </div>
 
-                        <span className="shrink-0 border border-[#E6E5E0] bg-[#F7F7F4] px-2 py-0.5 font-mono text-[10px] text-[#111110]">
+                        <span className="shrink-0 rounded-full border border-[#E6E1D6] bg-[#FAF9F5] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#18181B]">
                           {conn.permissionLevel}
                         </span>
                       </div>
 
-                      <div className="mt-3 border-t border-[#E6E5E0] pt-2.5 text-[11px] text-[#5A5955]">
+                      <div className="mt-3.5 border-t border-[#ECE8DF] pt-3 text-[11px] text-[#57534E]">
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-[#111110]">{conn.scopeLabel}</span>
+                          <span className="font-mono text-[#18181B]">{conn.scopeLabel}</span>
                           <span>Last event: {conn.lastEventLabel}</span>
                         </div>
                         <div className="mt-1">{conn.healthNote}</div>
                       </div>
 
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
                         <button
                           type="button"
                           disabled={!isConnected || simulatingProvider !== null}
                           onClick={() => handleSimulateOrReplayWebhook(conn.provider, "simulate")}
-                          className="press-btn inline-flex items-center gap-1.5 border border-[#111110] bg-white px-2.5 py-1 text-[12px] font-medium text-[#111110] hover:bg-[#111110] hover:text-white disabled:opacity-40"
+                          className="press-btn inline-flex items-center gap-1.5 rounded-full border border-[#D8D1C4] bg-white px-3 py-1 text-[12px] font-medium text-[#18181B] hover:border-[#3730A3] hover:text-[#3730A3] disabled:opacity-40"
                         >
                           <RefreshIcon className="h-3 w-3" />
                           <span>Send Test Event</span>
@@ -1514,7 +1573,7 @@ export default function OperatorWorkspace({
                         <button
                           type="button"
                           onClick={() => setDisconnectTarget(conn)}
-                          className="text-[12px] font-medium text-[#5A5955] hover:text-[#C81E1E] hover:underline"
+                          className="text-[12px] font-medium text-[#78716C] hover:text-[#B91C1C] hover:underline"
                         >
                           {isConnected ? "Disconnect" : "Reconnect"}
                         </button>
@@ -1524,27 +1583,27 @@ export default function OperatorWorkspace({
                 })}
               </div>
 
-              {/* Live Editable Agency Policy Rules */}
-              <div className="border border-[#E6E5E0] bg-[#F7F7F4] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E5E0] pb-3">
+              {/* Editable Agency Policy Rules */}
+              <div className="editorial-panel bg-[#FAF9F5] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E1D6] pb-3.5">
                   <div>
-                    <h2 className="text-[14px] font-semibold text-[#111110]">
+                    <h2 className="text-[15px] font-semibold text-[#18181B]">
                       Deterministic Payout &amp; Compliance Rules
                     </h2>
-                    <p className="text-[12px] text-[#5A5955]">
+                    <p className="text-[12px] text-[#57534E]">
                       Change any threshold below and watch Friday Payout Close recalculate live.
                     </p>
                   </div>
                   {rulesSavedNotice && (
-                    <span className="border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 text-[12px] text-[#0D7A4F]">
+                    <span className="rounded-full bg-[#ECFDF3] px-3 py-1 text-[12px] font-medium text-[#15803D]">
                       {rulesSavedNotice}
                     </span>
                   )}
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <label className="block border border-[#E6E5E0] bg-white p-3">
-                    <span className="block text-[11px] font-medium text-[#5A5955]">
+                <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                  <label className="block rounded-xl border border-[#E6E1D6] bg-white p-3.5">
+                    <span className="block text-[11px] font-medium text-[#57534E]">
                       Payout #1 Tax Form Gate
                     </span>
                     <div className="mt-2 flex items-center gap-2">
@@ -1554,16 +1613,16 @@ export default function OperatorWorkspace({
                         onChange={(e) =>
                           setRules((r) => ({ ...r, gateFirstPayoutOnTaxForm: e.target.checked }))
                         }
-                        className="accent-[#0055FF]"
+                        className="accent-[#3730A3]"
                       />
-                      <span className="text-[13px] font-medium text-[#111110]">
+                      <span className="text-[13px] font-medium text-[#18181B]">
                         {rules.gateFirstPayoutOnTaxForm ? "Required before $1" : "Threshold only"}
                       </span>
                     </div>
                   </label>
 
-                  <label className="block border border-[#E6E5E0] bg-white p-3">
-                    <span className="block text-[11px] font-medium text-[#5A5955]">
+                  <label className="block rounded-xl border border-[#E6E1D6] bg-white p-3.5">
+                    <span className="block text-[11px] font-medium text-[#57534E]">
                       2026 Federal 1099-NEC Cap
                     </span>
                     <select
@@ -1574,7 +1633,7 @@ export default function OperatorWorkspace({
                           federal1099ThresholdCents: Number(e.target.value),
                         }))
                       }
-                      className="mt-1.5 w-full border border-[#E6E5E0] bg-white px-2 py-1 font-mono text-[13px] text-[#111110]"
+                      className="mt-1.5 w-full rounded-lg border border-[#E6E1D6] bg-[#FAF9F5] px-2 py-1 font-mono text-[12px] text-[#18181B]"
                     >
                       <option value={200000}>$2,000 (2026 OBBBA)</option>
                       <option value={210000}>$2,100 (2027 Indexed)</option>
@@ -1582,8 +1641,8 @@ export default function OperatorWorkspace({
                     </select>
                   </label>
 
-                  <label className="block border border-[#E6E5E0] bg-white p-3">
-                    <span className="block text-[11px] font-medium text-[#5A5955]">
+                  <label className="block rounded-xl border border-[#E6E1D6] bg-white p-3.5">
+                    <span className="block text-[11px] font-medium text-[#57534E]">
                       State Tax Reporting Cap
                     </span>
                     <select
@@ -1591,15 +1650,15 @@ export default function OperatorWorkspace({
                       onChange={(e) =>
                         setRules((r) => ({ ...r, stateTaxThresholdCents: Number(e.target.value) }))
                       }
-                      className="mt-1.5 w-full border border-[#E6E5E0] bg-white px-2 py-1 font-mono text-[13px] text-[#111110]"
+                      className="mt-1.5 w-full rounded-lg border border-[#E6E1D6] bg-[#FAF9F5] px-2 py-1 font-mono text-[12px] text-[#18181B]"
                     >
                       <option value={60000}>$600 (State Rules)</option>
                       <option value={200000}>$2,000 (Federal Only)</option>
                     </select>
                   </label>
 
-                  <label className="block border border-[#E6E5E0] bg-white p-3">
-                    <span className="block text-[11px] font-medium text-[#5A5955]">
+                  <label className="block rounded-xl border border-[#E6E1D6] bg-white p-3.5">
+                    <span className="block text-[11px] font-medium text-[#57534E]">
                       View Attribution Lock Window
                     </span>
                     <select
@@ -1610,7 +1669,7 @@ export default function OperatorWorkspace({
                           attributionWindowDays: Number(e.target.value) as 7 | 14 | 30,
                         }))
                       }
-                      className="mt-1.5 w-full border border-[#E6E5E0] bg-white px-2 py-1 font-mono text-[13px] text-[#111110]"
+                      className="mt-1.5 w-full rounded-lg border border-[#E6E1D6] bg-[#FAF9F5] px-2 py-1 font-mono text-[12px] text-[#18181B]"
                     >
                       <option value={7}>7-Day Hard Lock</option>
                       <option value={14}>14-Day Hard Lock</option>
@@ -1619,8 +1678,8 @@ export default function OperatorWorkspace({
                   </label>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-[#5A5955]">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-[#57534E]">
                     Inbound Endpoint: POST /api/webhooks/discord (HMAC verified · pgmq outbox)
                   </span>
                   <button
@@ -1628,62 +1687,62 @@ export default function OperatorWorkspace({
                     disabled={auditing}
                     onClick={async () => {
                       await runAuditApi({ nextRules: rules });
-                      setRulesSavedNotice("Rules applied and Friday ledger recalculated.");
+                      setRulesSavedNotice("Rules applied & Friday ledger recalculated.");
                     }}
-                    className="press-btn bg-[#0055FF] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#0044CC]"
+                    className="press-btn rounded-full bg-[#3730A3] px-4 py-2 text-[12px] font-semibold text-white shadow-xs hover:bg-[#312E81]"
                   >
                     {auditing ? "Recalculating…" : "Apply Rules & Recalculate Ledger"}
                   </button>
                 </div>
               </div>
 
-              {/* Stripe / Resend Style Event Delivery Log */}
-              <div className="border border-[#E6E5E0] bg-white">
-                <div className="flex items-center justify-between border-b border-[#E6E5E0] bg-[#F7F7F4] px-4 py-2.5 text-[12px]">
-                  <span className="font-semibold text-[#111110]">
+              {/* Event Delivery Log */}
+              <div className="editorial-panel overflow-hidden bg-white">
+                <div className="flex items-center justify-between border-b border-[#ECE8DF] bg-[#FAF9F5] px-5 py-3 text-[12px]">
+                  <span className="font-semibold text-[#18181B]">
                     Event Delivery Log (15-Day Safe Replay · Idempotent)
                   </span>
-                  <span className="font-mono text-[11px] text-[#5A5955]">
+                  <span className="font-mono text-[11px] text-[#57534E]">
                     {webhookLogs.length} recent events
                   </span>
                 </div>
 
-                <div className="divide-y divide-[#E6E5E0]">
+                <div className="divide-y divide-[#ECE8DF]">
                   {webhookLogs.map((log) => (
                     <div
                       key={log.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[12px]"
+                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-[12px]"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                            className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
                               log.status === "failed"
-                                ? "border-[#FECACA] bg-[#FEF2F2] text-[#C81E1E]"
+                                ? "bg-[#FEF2F2] text-[#B91C1C]"
                                 : log.status === "replayed"
-                                ? "border-[#BFDBFE] bg-[#EFF6FF] text-[#0055FF]"
-                                : "border-[#A7F3D0] bg-[#ECFDF5] text-[#0D7A4F]"
+                                ? "bg-[#EEF2FF] text-[#3730A3]"
+                                : "bg-[#ECFDF3] text-[#15803D]"
                             }`}
                           >
                             HTTP {log.httpStatus} · {log.status.toUpperCase()}
                           </span>
-                          <span className="font-mono font-semibold text-[#111110]">
+                          <span className="font-mono font-semibold text-[#18181B]">
                             {log.provider}.{log.eventType}
                           </span>
-                          <span className="font-mono text-[10px] text-[#5A5955]">
+                          <span className="font-mono text-[10px] text-[#78716C]">
                             key:{log.idempotencyKey}
                           </span>
                         </div>
-                        <p className="mt-1 text-[#5A5955]">{log.summary}</p>
+                        <p className="mt-1 text-[#57534E]">{log.summary}</p>
                         {log.nextRetryLabel && (
-                          <div className="mt-0.5 font-mono text-[11px] text-[#C81E1E]">
+                          <div className="mt-0.5 font-mono text-[11px] text-[#B91C1C]">
                             {log.nextRetryLabel}
                           </div>
                         )}
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-[11px] text-[#5A5955] tabular-nums">
+                        <span className="font-mono text-[11px] tabular-nums text-[#78716C]">
                           {log.latencyMs}ms · {log.timestampLabel}
                         </span>
                         <button
@@ -1692,7 +1751,7 @@ export default function OperatorWorkspace({
                           onClick={() =>
                             handleSimulateOrReplayWebhook(log.provider, "replay", log.id)
                           }
-                          className="press-btn border border-[#E6E5E0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#111110] hover:border-[#111110]"
+                          className="press-btn rounded-full border border-[#D8D1C4] bg-white px-3 py-1 text-[11px] font-semibold text-[#18181B] hover:border-[#3730A3] hover:text-[#3730A3]"
                         >
                           Replay
                         </button>
@@ -1706,10 +1765,10 @@ export default function OperatorWorkspace({
         </div>
       </main>
 
-      {/* Mercury-Style Deterministic Confirmation Modal Before Any Money Movement */}
+      {/* Mercury-Style Deterministic Confirmation Modal */}
       {showConfirmPayout && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/45 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-payout-title"
@@ -1717,37 +1776,37 @@ export default function OperatorWorkspace({
             if (e.target === e.currentTarget) setShowConfirmPayout(false);
           }}
         >
-          <div className="modal-enter w-full max-w-[480px] border border-[#111110] bg-white p-6">
-            <div className="flex items-center gap-2 font-mono text-[11px] text-[#0055FF]">
+          <div className="modal-enter w-full max-w-[480px] rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-xl">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[#3730A3]">
               <LockIcon className="h-3.5 w-3.5" />
               <span>DETERMINISTIC MONEY-MOVEMENT CONFIRMATION</span>
             </div>
             <h2
               id="confirm-payout-title"
-              className="mt-2 text-[20px] font-semibold tracking-[-0.02em] text-[#111110]"
+              className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-[#18181B]"
             >
               Release {formatMoney(audit.verifiedReadyCents)} for Friday payout?
             </h2>
-            <p className="mt-2 text-[13px] text-[#5A5955]">
+            <p className="mt-1.5 text-[13px] text-[#57534E]">
               Review exact totals before queuing Dots Payouts + Wise Business draft batch:
             </p>
 
-            <div className="mt-4 divide-y divide-[#E6E5E0] border border-[#E6E5E0] bg-[#F7F7F4] text-[13px]">
-              <div className="flex justify-between px-3.5 py-2.5">
-                <span className="text-[#5A5955]">Verified Ready Payees</span>
-                <span className="font-mono font-semibold text-[#0D7A4F]">
+            <div className="mt-4 divide-y divide-[#ECE8DF] overflow-hidden rounded-xl border border-[#E6E1D6] bg-[#FAF9F5] text-[13px]">
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-[#57534E]">Verified Ready Payees</span>
+                <span className="font-mono font-semibold text-[#15803D]">
                   {formatMoney(audit.verifiedReadyCents)}
                 </span>
               </div>
-              <div className="flex justify-between px-3.5 py-2.5">
-                <span className="text-[#5A5955]">Excluded · Bot Fraud Audit</span>
-                <span className="font-mono font-semibold text-[#C81E1E]">
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-[#57534E]">Excluded · Bot Fraud Audit</span>
+                <span className="font-mono font-semibold text-[#B91C1C]">
                   {formatMoney(audit.fraudHeldCents)}
                 </span>
               </div>
-              <div className="flex justify-between px-3.5 py-2.5">
-                <span className="text-[#5A5955]">Excluded · Missing W-9 / W-8BEN</span>
-                <span className="font-mono font-semibold text-[#B45309]">
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-[#57534E]">Excluded · Missing W-9 / W-8BEN</span>
+                <span className="font-mono font-semibold text-[#C2410C]">
                   {formatMoney(audit.taxHeldCents)}
                 </span>
               </div>
@@ -1757,7 +1816,7 @@ export default function OperatorWorkspace({
               <button
                 type="button"
                 onClick={() => setShowConfirmPayout(false)}
-                className="press-btn border border-[#E6E5E0] px-4 py-2 text-[13px] font-medium text-[#111110] hover:bg-[#F7F7F4]"
+                className="press-btn rounded-full border border-[#D8D1C4] px-4 py-2 text-[13px] font-medium text-[#18181B] hover:bg-[#FAF9F5]"
               >
                 Cancel
               </button>
@@ -1768,7 +1827,7 @@ export default function OperatorWorkspace({
                   await runAuditApi({ approveBatchForWise: true });
                   setShowConfirmPayout(false);
                 }}
-                className="press-btn bg-[#0055FF] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#0044CC]"
+                className="press-btn rounded-full bg-[#3730A3] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#312E81]"
               >
                 Confirm &amp; Release Batch
               </button>
@@ -1780,36 +1839,36 @@ export default function OperatorWorkspace({
       {/* Attio-Style Deliberate Disconnect Warning Modal */}
       {disconnectTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/45 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           onClick={(e) => {
             if (e.target === e.currentTarget) setDisconnectTarget(null);
           }}
         >
-          <div className="modal-enter w-full max-w-[440px] border border-[#111110] bg-white p-6">
-            <h2 className="text-[18px] font-semibold text-[#111110]">
+          <div className="modal-enter w-full max-w-[440px] rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-xl">
+            <h2 className="text-[18px] font-semibold text-[#18181B]">
               {disconnectTarget.status === "connected" ? "Disconnect" : "Reconnect"}{" "}
               {disconnectTarget.name}?
             </h2>
-            <p className="mt-2 text-[13px] leading-[1.55] text-[#5A5955]">
+            <p className="mt-2 text-[13px] leading-[1.55] text-[#57534E]">
               {disconnectTarget.status === "connected"
                 ? disconnectTarget.disconnectWarning
                 : "Resuming this integration restores live webhook delivery immediately."}
             </p>
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-5 flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setDisconnectTarget(null)}
-                className="press-btn border border-[#E6E5E0] px-3.5 py-2 text-[13px] font-medium"
+                className="press-btn rounded-full border border-[#D8D1C4] px-4 py-2 text-[13px] font-medium text-[#18181B]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDisconnect}
-                className={`press-btn px-3.5 py-2 text-[13px] font-medium text-white ${
-                  disconnectTarget.status === "connected" ? "bg-[#C81E1E]" : "bg-[#0055FF]"
+                className={`press-btn rounded-full px-4 py-2 text-[13px] font-semibold text-white ${
+                  disconnectTarget.status === "connected" ? "bg-[#B91C1C]" : "bg-[#3730A3]"
                 }`}
               >
                 {disconnectTarget.status === "connected" ? "Yes, Disconnect" : "Reconnect"}

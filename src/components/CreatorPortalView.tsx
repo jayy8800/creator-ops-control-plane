@@ -14,6 +14,16 @@ function formatMoney(cents: number): string {
   }).format(cents / 100);
 }
 
+function getInitials(name: string): string {
+  return name
+    .replace(/[^a-zA-Z ]/g, "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 export default function CreatorPortalView({
   initialAudit,
 }: {
@@ -55,103 +65,119 @@ export default function CreatorPortalView({
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7F4] text-[#111110]">
-      {/* Standalone Magic-Link Browser Top Bar */}
-      <header className="border-b border-[#E6E5E0] bg-white">
+    <div className="min-h-screen bg-[#F5F3EE] text-[#18181B]">
+      {/* Warm Floating Magic-Link Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#E6E1D6] bg-[#F5F3EE]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2 font-mono text-[12px] text-[#111110]">
-            <LockIcon className="h-3.5 w-3.5 text-[#0D7A4F]" />
-            <span translate="no">
-              creators.apexstudio.com/u/{creator.handle.replace("@", "")}
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#3730A3] font-serif text-[15px] italic text-white">
+              C
             </span>
-            <span className="hidden border border-[#E6E5E0] bg-[#F7F7F4] px-2 py-0.5 font-sans text-[11px] text-[#5A5955] sm:inline">
-              Magic-link · zero password
-            </span>
+            <div className="flex items-center gap-2 rounded-full border border-[#E6E1D6] bg-white px-3 py-1 font-mono text-[12px] text-[#18181B]">
+              <LockIcon className="h-3.5 w-3.5 text-[#15803D]" />
+              <span translate="no">
+                creators.apexstudio.com/u/{creator.handle.replace("@", "")}
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="text-[12px] font-medium text-[#57534E] hover:text-[#18181B]"
+            >
+              Overview
+            </Link>
             <Link
               href="/app"
-              className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0055FF] hover:underline"
+              className="press-btn inline-flex items-center gap-1.5 rounded-full bg-[#3730A3] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#312E81]"
             >
-              <span>Back to Operator /app</span>
+              <span>Operator /app</span>
               <ArrowRightIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1040px] px-4 py-6 sm:px-6">
-        {/* Demo Creator Switcher */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[12px] font-medium text-[#5A5955]">
+      <main className="mx-auto max-w-[1040px] px-4 py-7 sm:px-6">
+        {/* Segmented Creator Switcher */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[12px] font-medium text-[#57534E]">
             Preview creator magic-link view as:
           </span>
-          <div className="flex flex-wrap gap-1.5">
-            {audit.creators.slice(0, 5).map((c) => (
-              <button
-                key={c.creatorId}
-                type="button"
-                onClick={() => {
-                  setCreatorId(c.creatorId);
-                  setProofSent(false);
-                }}
-                aria-pressed={creator.creatorId === c.creatorId}
-                className={`press-btn border px-2.5 py-1 font-mono text-[11px] ${
-                  creator.creatorId === c.creatorId
-                    ? "border-[#111110] bg-[#111110] text-white"
-                    : "border-[#E6E5E0] bg-white text-[#5A5955] hover:text-[#111110]"
-                }`}
-              >
-                {c.handle}
-              </button>
-            ))}
+          <div className="inline-flex flex-wrap gap-1 rounded-xl bg-[#EDE9E0] p-1">
+            {audit.creators.slice(0, 5).map((c) => {
+              const active = creator.creatorId === c.creatorId;
+              return (
+                <button
+                  key={c.creatorId}
+                  type="button"
+                  onClick={() => {
+                    setCreatorId(c.creatorId);
+                    setProofSent(false);
+                  }}
+                  aria-pressed={active}
+                  className={`press-btn rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold ${
+                    active
+                      ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
+                      : "text-[#57534E] hover:text-[#18181B]"
+                  }`}
+                >
+                  {c.handle}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="border border-[#E6E5E0] bg-white p-5 sm:p-8">
-          {/* Payout Hero */}
-          <div className="grid grid-cols-1 gap-6 border-b border-[#E6E5E0] pb-6 lg:grid-cols-12">
+        <div className="editorial-card overflow-hidden bg-white p-6 sm:p-8">
+          {/* Payout Status Hero */}
+          <div className="grid grid-cols-1 gap-6 border-b border-[#ECE8DF] pb-7 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[12px] font-medium text-[#5A5955]">
-                  {audit.periodLabel}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EEF2FF] font-mono text-[12px] font-semibold text-[#3730A3]">
+                  {getInitials(creator.displayName)}
                 </span>
+                <div>
+                  <div className="text-[14px] font-semibold text-[#18181B]">
+                    {creator.legalEntityName}
+                  </div>
+                  <div className="text-[12px] text-[#57534E]">{audit.periodLabel}</div>
+                </div>
                 {creator.bucket === "COMPLIANCE_BLOCKED" ? (
-                  <span className="inline-flex items-center gap-1 border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-semibold text-[#B45309]">
+                  <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFF4ED] px-3 py-1 text-[11px] font-semibold text-[#C2410C]">
                     <AlertIcon className="h-3 w-3" />
-                    <span>Paused · W-9 / W-8BEN Required</span>
+                    <span>W-9 / W-8BEN Required</span>
                   </span>
                 ) : creator.bucket === "HOLD_FOR_AUDIT" ? (
-                  <span className="inline-flex items-center gap-1 border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-semibold text-[#C81E1E]">
+                  <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-[11px] font-semibold text-[#B91C1C]">
                     <AlertIcon className="h-3 w-3" />
-                    <span>Base Ready · Bonus Pending 15s Analytics Check</span>
+                    <span>Bonus Pending 15s Check</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-semibold text-[#0D7A4F]">
+                  <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-3 py-1 text-[11px] font-semibold text-[#15803D]">
                     <CheckIcon className="h-3 w-3" />
-                    <span>Verified · Arriving Friday via {creator.payoutRail.toUpperCase()}</span>
+                    <span>Arriving Friday · {creator.payoutRail.toUpperCase()}</span>
                   </span>
                 )}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-baseline gap-3">
-                <span className="font-mono text-[44px] font-semibold leading-none tabular-nums tracking-[-0.03em] text-[#111110]">
+              <div className="mt-5 flex flex-wrap items-baseline gap-3">
+                <span className="font-mono text-[46px] font-semibold leading-none tabular-nums tracking-[-0.03em] text-[#18181B]">
                   {formatMoney(creator.readyToPayCents)}
                 </span>
-                <span className="text-[13px] text-[#5A5955]">
-                  to {creator.legalEntityName} ({creator.payoutRail.toUpperCase()} ····{" "}
-                  {creator.payoutLast4})
+                <span className="rounded-md bg-[#F5F3EE] px-2.5 py-1 font-mono text-[12px] text-[#57534E]">
+                  {creator.payoutRail.toUpperCase()} ···· {creator.payoutLast4}
                 </span>
               </div>
 
-              {/* Linked Burner Accounts Strip */}
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="text-[12px] text-[#5A5955]">Linked accounts rolled up:</span>
+              {/* Linked Burner Accounts */}
+              <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                <span className="text-[12px] text-[#57534E]">Accounts rolled up:</span>
                 {creator.socialAccounts.map((acc) => (
                   <span
                     key={acc.handle}
-                    className="border border-[#E6E5E0] bg-[#F7F7F4] px-2 py-0.5 font-mono text-[11px] text-[#111110]"
+                    className="rounded-md border border-[#E6E1D6] bg-[#FAF9F5] px-2 py-0.5 font-mono text-[11px] text-[#18181B]"
                     translate="no"
                   >
                     {acc.handle}
@@ -160,13 +186,13 @@ export default function CreatorPortalView({
               </div>
             </div>
 
-            {/* Posting Streak Tracker */}
-            <div className="border border-[#E6E5E0] bg-[#F7F7F4] p-4 lg:col-span-5">
+            {/* 60-30-10 Posting Streak Card */}
+            <div className="rounded-2xl border border-[#E6E1D6] bg-[#FAF9F5] p-5 lg:col-span-5">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-semibold text-[#111110]">
+                <span className="text-[13px] font-semibold text-[#18181B]">
                   21-Day Posting Streak
                 </span>
-                <span className="font-mono text-[12px] font-semibold tabular-nums text-[#0055FF]">
+                <span className="font-mono text-[12px] font-semibold tabular-nums text-[#3730A3]">
                   {creator.streakDays} / {creator.streakTarget} Days
                 </span>
               </div>
@@ -182,36 +208,36 @@ export default function CreatorPortalView({
                 {Array.from({ length: creator.streakTarget }).map((_, i) => (
                   <span
                     key={i}
-                    className={`h-3 ${
+                    className={`h-3 rounded-[3px] ${
                       i < creator.streakDays
                         ? creator.streakUnlocked
-                          ? "bg-[#0D7A4F]"
-                          : "bg-[#0055FF]"
-                        : "bg-[#E6E5E0]"
+                          ? "bg-[#15803D]"
+                          : "bg-[#3730A3]"
+                        : "bg-[#E6E1D6]"
                     }`}
                   />
                 ))}
               </div>
 
-              <div className="mt-2.5 text-[12px]">
+              <div className="mt-3 text-[12px]">
                 {creator.streakUnlocked ? (
-                  <span className="font-medium text-[#0D7A4F]">
+                  <span className="font-medium text-[#15803D]">
                     Unlocked: +$300.00 consistency bonus included in Friday payout.
                   </span>
                 ) : (
-                  <span className="text-[#5A5955]">
-                    <strong className="text-[#111110]">
+                  <span className="text-[#57534E]">
+                    <strong className="text-[#18181B]">
                       {creator.streakTarget - creator.streakDays} days left
                     </strong>{" "}
-                    to unlock your <strong className="font-mono text-[#111110]">$300.00</strong>{" "}
+                    to unlock your <strong className="font-mono text-[#18181B]">$300.00</strong>{" "}
                     bonus.
                   </span>
                 )}
               </div>
 
-              <div className="mt-3 border-t border-[#E6E5E0] pt-2.5 text-[11px] text-[#5A5955]">
+              <div className="mt-3.5 border-t border-[#E6E1D6] pt-2.5 text-[11px] text-[#57534E]">
                 Tax Profile:{" "}
-                <strong className="font-mono uppercase text-[#111110]">
+                <strong className="font-mono uppercase text-[#18181B]">
                   {creator.taxFormType === "none" ? "Missing W-9" : creator.taxFormType}
                 </strong>
                 {creator.taxFormExpiresAt && ` (valid through ${creator.taxFormExpiresAt})`}
@@ -221,22 +247,22 @@ export default function CreatorPortalView({
 
           {/* Contextual Self-Serve Action Banners */}
           {creator.bucket === "COMPLIANCE_BLOCKED" && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border border-[#FDE68A] bg-[#FFFBEB] p-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FED7AA] bg-[#FFF4ED] p-4">
               <div>
-                <div className="text-[12px] font-semibold text-[#B45309]">
+                <div className="text-[12px] font-semibold text-[#C2410C]">
                   Action Required · Unlock {formatMoney(creator.taxHeldCents)}
                 </div>
-                <p className="mt-1 max-w-[65ch] text-[13px] text-[#78350F]">
+                <p className="mt-1 max-w-[65ch] text-[13px] text-[#7C2D12]">
                   Complete your digital W-9 (US) or W-8BEN (International) once before Payout #1.
                   Your {formatMoney(creator.taxHeldCents)} releases automatically into Friday&apos;s
-                  Dots batch as soon as verified.
+                  Dots batch once verified.
                 </p>
               </div>
               <button
                 type="button"
                 disabled={submittingW9}
                 onClick={handleSignW9}
-                className="press-btn bg-[#111110] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#0055FF]"
+                className="press-btn rounded-full bg-[#3730A3] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#312E81]"
               >
                 {submittingW9 ? "Verifying…" : "Sign & Verify W-9 Now"}
               </button>
@@ -244,21 +270,21 @@ export default function CreatorPortalView({
           )}
 
           {creator.bucket === "HOLD_FOR_AUDIT" && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border border-[#FECACA] bg-[#FEF2F2] p-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4">
               <div>
-                <div className="text-[12px] font-semibold text-[#C81E1E]">
+                <div className="text-[12px] font-semibold text-[#B91C1C]">
                   Routine Milestone Check · {formatMoney(creator.fraudHeldCents)} Bonus Paused
                 </div>
                 <p className="mt-1 max-w-[68ch] text-[13px] text-[#7F1D1D]">
                   Your {formatMoney(creator.readyToPayCents)} base pay is still arriving Friday. To
                   release the {formatMoney(creator.fraudHeldCents)} bonus, drop a 15-second live
-                  screen recording scrolling your TikTok Analytics (watch time + audience country).
+                  screen recording scrolling your TikTok Analytics (watch time + viewer country).
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setProofSent(true)}
-                className="press-btn border border-[#C81E1E] bg-white px-4 py-2 text-[13px] font-medium text-[#C81E1E] hover:bg-[#C81E1E] hover:text-white"
+                className="press-btn rounded-full bg-[#18181B] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#3730A3]"
               >
                 {proofSent ? "15s Recording Submitted ✓" : "Upload 15s Analytics Recording"}
               </button>
@@ -267,39 +293,39 @@ export default function CreatorPortalView({
 
           {/* Video-by-Video Earnings Ledger */}
           <div className="mt-6">
-            <div className="mb-2.5 flex items-center justify-between">
-              <h2 className="text-[13px] font-semibold text-[#111110]">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-[13px] font-semibold text-[#18181B]">
                 Video-by-Video Earnings Breakdown
               </h2>
-              <span className="text-[12px] text-[#5A5955]">
+              <span className="text-[12px] text-[#57534E]">
                 Synced from viral.app + Discord QA (Day-14 lock snapshots)
               </span>
             </div>
 
-            <div className="divide-y divide-[#E6E5E0] border border-[#E6E5E0]">
+            <div className="divide-y divide-[#ECE8DF] overflow-hidden rounded-2xl border border-[#E6E1D6]">
               {creator.videos.map((v) => (
                 <div
                   key={v.videoId}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3.5 transition-colors hover:bg-[#FAF9F5]"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[14px] font-medium text-[#111110]">{v.clipTitle}</span>
-                      <span className="border border-[#E6E5E0] bg-[#F7F7F4] px-1.5 py-0.5 font-mono text-[10px] text-[#5A5955]">
+                      <span className="text-[14px] font-medium text-[#18181B]">{v.clipTitle}</span>
+                      <span className="rounded-md bg-[#F5F3EE] px-1.5 py-0.5 font-mono text-[10px] text-[#57534E]">
                         {v.socialHandle}
                       </span>
                       {v.qaStatus !== "approved" && (
-                        <span className="border border-[#FDE68A] bg-[#FFFBEB] px-1.5 py-0.5 text-[11px] font-semibold text-[#B45309]">
+                        <span className="rounded-full bg-[#FFF4ED] px-2 py-0.5 text-[10px] font-semibold text-[#C2410C]">
                           Fix Requested
                         </span>
                       )}
                       {v.fraudStatus === "hold_for_audit" && (
-                        <span className="border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[11px] font-semibold text-[#C81E1E]">
+                        <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-semibold text-[#B91C1C]">
                           15s Analytics Check
                         </span>
                       )}
                     </div>
-                    <div className="mt-0.5 text-[12px] text-[#5A5955]">
+                    <div className="mt-0.5 text-[12px] text-[#57534E]">
                       {v.clientName} ·{" "}
                       <span className="font-mono tabular-nums">
                         {v.views.toLocaleString("en-US")}
@@ -309,10 +335,10 @@ export default function CreatorPortalView({
                   </div>
 
                   <div className="text-right font-mono tabular-nums">
-                    <div className="text-[15px] font-semibold text-[#111110]">
+                    <div className="text-[15px] font-semibold text-[#18181B]">
                       {formatMoney(v.totalPayableCents)}
                     </div>
-                    <div className="text-[11px] text-[#5A5955]">
+                    <div className="text-[11px] text-[#57534E]">
                       {v.baseCents > 0
                         ? `${formatMoney(v.baseCents)} base + ${formatMoney(
                             v.milestoneCents - v.heldCents
@@ -324,16 +350,16 @@ export default function CreatorPortalView({
               ))}
 
               {creator.streakUnlocked && (
-                <div className="flex items-center justify-between bg-[#ECFDF5]/60 px-4 py-3">
+                <div className="flex items-center justify-between bg-[#ECFDF3]/70 px-4 py-3.5">
                   <div>
-                    <div className="text-[14px] font-medium text-[#0D7A4F]">
+                    <div className="text-[14px] font-semibold text-[#15803D]">
                       21-Day Posting Streak Bonus
                     </div>
-                    <div className="text-[12px] text-[#0D7A4F]">
+                    <div className="text-[12px] text-[#166534]">
                       Completed {creator.streakDays} / {creator.streakTarget} consecutive days
                     </div>
                   </div>
-                  <div className="font-mono text-[15px] font-semibold tabular-nums text-[#0D7A4F]">
+                  <div className="font-mono text-[15px] font-semibold tabular-nums text-[#15803D]">
                     +{formatMoney(creator.streakBonusCents)}
                   </div>
                 </div>
