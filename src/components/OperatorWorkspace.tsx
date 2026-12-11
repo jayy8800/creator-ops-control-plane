@@ -419,26 +419,26 @@ export default function OperatorWorkspace({
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F3EE] text-[#18181B] lg:flex-row">
-      {/* Warm Dimmed Left Sidebar (30% Secondary Stone Surface) */}
-      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#E6E1D6] bg-[#EFECE5] lg:w-[252px] lg:border-r lg:border-b-0">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] lg:flex-row">
+      {/* Quiet Slate Sidebar (30% Secondary Surface) */}
+      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#E2E8F0] bg-[#F1F5F9] lg:w-[252px] lg:border-r lg:border-b-0">
         <div>
           {/* Workspace Header */}
-          <div className="flex items-center justify-between border-b border-[#E2DDD2] px-4 py-4">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-4">
             <Link href="/" className="flex items-center gap-2.5" translate="no">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#3730A3] font-serif text-[17px] italic text-white shadow-xs">
-                C
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D4ED8] font-mono text-[12px] font-bold tracking-tight text-white">
+                CO
               </span>
               <div>
-                <div className="text-[13px] font-semibold leading-tight tracking-[-0.01em] text-[#18181B]">
+                <div className="text-[13px] font-semibold leading-tight tracking-[-0.01em] text-[#0F172A]">
                   Apex UGC Studio
                 </div>
-                <div className="font-mono text-[10px] text-[#57534E]">
+                <div className="font-mono text-[10px] text-[#475569]">
                   {audit.creatorCount} payees · {audit.burnerAccountCount} accounts
                 </div>
               </div>
             </Link>
-            <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#15803D]">
+            <span className="rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#15803D]">
               RLS
             </span>
           </div>
@@ -454,17 +454,17 @@ export default function OperatorWorkspace({
               aria-current={view === "qa" ? "page" : undefined}
               className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${
                 view === "qa"
-                  ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
-                  : "text-[#57534E] hover:bg-white/60 hover:text-[#18181B]"
+                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
               }`}
             >
               <span className="inline-flex items-center gap-2.5">
                 <PlayFrameIcon
-                  className={`h-4 w-4 ${view === "qa" ? "text-[#3730A3]" : "text-[#78716C]"}`}
+                  className={`h-4 w-4 ${view === "qa" ? "text-[#1D4ED8]" : "text-[#475569]"}`}
                 />
                 <span>Daily QA &amp; Radar</span>
               </span>
-              <span className="rounded-full bg-[#FFF4ED] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#C2410C]">
+              <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B45309]">
                 {pendingQaCount + expiringSparkCount}
               </span>
             </button>
@@ -475,13 +475,13 @@ export default function OperatorWorkspace({
               aria-current={view === "payouts" ? "page" : undefined}
               className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${
                 view === "payouts"
-                  ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
-                  : "text-[#57534E] hover:bg-white/60 hover:text-[#18181B]"
+                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
               }`}
             >
               <span className="inline-flex items-center gap-2.5">
                 <LedgerIcon
-                  className={`h-4 w-4 ${view === "payouts" ? "text-[#3730A3]" : "text-[#78716C]"}`}
+                  className={`h-4 w-4 ${view === "payouts" ? "text-[#1D4ED8]" : "text-[#475569]"}`}
                 />
                 <span>Friday Payout Close</span>
               </span>
@@ -498,17 +498,17 @@ export default function OperatorWorkspace({
               aria-current={view === "clients" ? "page" : undefined}
               className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${
                 view === "clients"
-                  ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
-                  : "text-[#57534E] hover:bg-white/60 hover:text-[#18181B]"
+                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
               }`}
             >
               <span className="inline-flex items-center gap-2.5">
                 <ChartBarIcon
-                  className={`h-4 w-4 ${view === "clients" ? "text-[#3730A3]" : "text-[#78716C]"}`}
+                  className={`h-4 w-4 ${view === "clients" ? "text-[#1D4ED8]" : "text-[#475569]"}`}
                 />
                 <span>Client Margin</span>
               </span>
-              <span className="font-mono text-[11px] text-[#78716C]">{margins.length}</span>
+              <span className="font-mono text-[11px] text-[#475569]">{margins.length}</span>
             </button>
 
             <button
@@ -517,14 +517,14 @@ export default function OperatorWorkspace({
               aria-current={view === "connections" ? "page" : undefined}
               className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${
                 view === "connections"
-                  ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
-                  : "text-[#57534E] hover:bg-white/60 hover:text-[#18181B]"
+                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
               }`}
             >
               <span className="inline-flex items-center gap-2.5">
                 <PlugIcon
                   className={`h-4 w-4 ${
-                    view === "connections" ? "text-[#3730A3]" : "text-[#78716C]"
+                    view === "connections" ? "text-[#1D4ED8]" : "text-[#475569]"
                   }`}
                 />
                 <span>Connections &amp; Rules</span>
@@ -541,16 +541,16 @@ export default function OperatorWorkspace({
         </div>
 
         {/* Sidebar Footer */}
-        <div className="hidden border-t border-[#E2DDD2] p-3 text-[12px] lg:block">
+        <div className="hidden border-t border-[#E2E8F0] p-3 text-[12px] lg:block">
           <Link
             href="/portal"
-            className="press-btn flex items-center justify-between rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 font-medium text-[#18181B] shadow-2xs hover:border-[#3730A3]"
+            className="press-btn flex items-center justify-between rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 font-medium text-[#0F172A] shadow-2xs hover:border-[#1D4ED8]"
           >
             <span>Creator Portal View</span>
-            <ArrowRightIcon className="h-3.5 w-3.5 text-[#3730A3]" />
+            <ArrowRightIcon className="h-3.5 w-3.5 text-[#1D4ED8]" />
           </Link>
-          <div className="mt-2.5 flex items-center justify-between px-1 text-[11px] text-[#57534E]">
-            <Link href="/" className="hover:text-[#18181B] hover:underline">
+          <div className="mt-2.5 flex items-center justify-between px-1 text-[11px] text-[#475569]">
+            <Link href="/" className="hover:text-[#0F172A] hover:underline">
               Overview
             </Link>
             <span className="font-mono">Week 49 · 2026</span>
@@ -558,18 +558,18 @@ export default function OperatorWorkspace({
         </div>
       </aside>
 
-      {/* Main Warm Alabaster Canvas (60% Dominant Surface) */}
+      {/* Main Clean White & Slate Canvas (60% Dominant Surface) */}
       <main className="min-w-0 flex-1">
         {/* Clean Workspace Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E1D6] bg-white/75 px-6 py-4 backdrop-blur-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-white/75 px-6 py-4 backdrop-blur-sm">
           <div>
-            <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-[#18181B]">
+            <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0F172A]">
               {view === "qa" && "Daily QA & Spark Code Radar"}
               {view === "payouts" && "Friday Payout Pre-Flight"}
               {view === "clients" && "Client Margin & Burner Fleet Health"}
               {view === "connections" && "Connections, Webhooks & Agency Rules"}
             </h1>
-            <p className="text-[12px] text-[#57534E]">
+            <p className="text-[12px] text-[#475569]">
               {view === "qa" &&
                 "Keyboard triage: press [A] Approve, [R] Send Fix to Discord, [X] Reject Duplicate."}
               {view === "payouts" &&
@@ -582,13 +582,13 @@ export default function OperatorWorkspace({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden rounded-full border border-[#E6E1D6] bg-[#FAF9F5] px-3 py-1 font-mono text-[11px] text-[#57534E] sm:inline">
+            <span className="hidden rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 font-mono text-[11px] text-[#475569] sm:inline">
               Lock: {rules.attributionWindowDays}d · Fed 1099:{" "}
               {formatMoney(rules.federal1099ThresholdCents)}
             </span>
             <Link
               href="/portal"
-              className="rounded-full border border-[#D8D1C4] bg-white px-3 py-1 text-[12px] font-medium text-[#18181B] lg:hidden"
+              className="rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-[12px] font-medium text-[#0F172A] lg:hidden"
             >
               Creator Portal
             </Link>
@@ -603,14 +603,14 @@ export default function OperatorWorkspace({
             <div className="space-y-5">
               {/* Crisp Segmented Sub-Tab Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex flex-wrap gap-1 rounded-xl bg-[#EDE9E0] p-1">
+                <div className="inline-flex flex-wrap gap-1 rounded-xl bg-[#F1F5F9] p-1">
                   <button
                     type="button"
                     onClick={() => setQaSubTab("queue")}
                     className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
                       qaSubTab === "queue"
-                        ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
-                        : "text-[#57534E] hover:text-[#18181B]"
+                        ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                        : "text-[#475569] hover:text-[#0F172A]"
                     }`}
                   >
                     Submission Queue ({clips.length})
@@ -620,8 +620,8 @@ export default function OperatorWorkspace({
                     onClick={() => setQaSubTab("spark")}
                     className={`press-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
                       qaSubTab === "spark"
-                        ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
-                        : "text-[#57534E] hover:text-[#18181B]"
+                        ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                        : "text-[#475569] hover:text-[#0F172A]"
                     }`}
                   >
                     <span>Spark Expiry Radar</span>
@@ -636,8 +636,8 @@ export default function OperatorWorkspace({
                     onClick={() => setQaSubTab("watchlist")}
                     className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
                       qaSubTab === "watchlist"
-                        ? "bg-white text-[#18181B] shadow-xs ring-1 ring-[#E6E1D6]"
-                        : "text-[#57534E] hover:text-[#18181B]"
+                        ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                        : "text-[#475569] hover:text-[#0F172A]"
                     }`}
                   >
                     Sample Watchlist ({watchlist.length})
@@ -647,7 +647,7 @@ export default function OperatorWorkspace({
                 {qaToast && (
                   <div
                     aria-live="polite"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-3.5 py-1 text-[12px] font-medium text-[#15803D]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-1 text-[12px] font-medium text-[#15803D]"
                   >
                     <CheckIcon className="h-3.5 w-3.5" />
                     <span>{qaToast}</span>
@@ -659,22 +659,22 @@ export default function OperatorWorkspace({
               {qaSubTab === "queue" && selectedClip && (
                 <div className="editorial-panel grid grid-cols-1 overflow-hidden bg-white xl:grid-cols-12">
                   {/* Queue List */}
-                  <div className="border-b border-[#ECE8DF] bg-[#FAF9F5] xl:col-span-3 xl:border-r xl:border-b-0">
-                    <div className="divide-y divide-[#ECE8DF]">
+                  <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] xl:col-span-3 xl:border-r xl:border-b-0">
+                    <div className="divide-y divide-[#E2E8F0]">
                       {clips.map((clip) => {
                         const isSelected = clip.id === selectedClip.id;
                         const badge =
                           clip.qaStatus === "approved"
-                            ? { label: "Approved", cls: "bg-[#ECFDF3] text-[#15803D]" }
+                            ? { label: "Approved", cls: "bg-[#F0FDF4] text-[#15803D]" }
                             : clip.qaStatus === "rejected_duplicate"
                             ? { label: "Rejected", cls: "bg-[#FEF2F2] text-[#B91C1C]" }
                             : clip.qaStatus === "revision_requested"
-                            ? { label: "Fix Sent", cls: "bg-[#FFF4ED] text-[#C2410C]" }
+                            ? { label: "Fix Sent", cls: "bg-[#FFFBEB] text-[#B45309]" }
                             : clip.isDuplicateHash
                             ? { label: "Duplicate", cls: "bg-[#FEF2F2] text-[#B91C1C]" }
                             : clip.qaResult.hasBlockingFlag
-                            ? { label: "1 Flag", cls: "bg-[#FFF4ED] text-[#C2410C]" }
-                            : { label: "4/4 Pass", cls: "bg-[#ECFDF3] text-[#15803D]" };
+                            ? { label: "1 Flag", cls: "bg-[#FFFBEB] text-[#B45309]" }
+                            : { label: "4/4 Pass", cls: "bg-[#F0FDF4] text-[#15803D]" };
 
                         return (
                           <button
@@ -691,15 +691,15 @@ export default function OperatorWorkspace({
                             <span
                               className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold ${
                                 isSelected
-                                  ? "bg-[#3730A3] text-white"
-                                  : "bg-[#EDE9E0] text-[#57534E]"
+                                  ? "bg-[#1D4ED8] text-white"
+                                  : "bg-[#F1F5F9] text-[#475569]"
                               }`}
                             >
                               {getInitials(clip.creatorHandle)}
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="truncate font-mono text-[12px] font-semibold text-[#18181B]">
+                                <span className="truncate font-mono text-[12px] font-semibold text-[#0F172A]">
                                   {clip.creatorHandle}
                                 </span>
                                 <span
@@ -708,10 +708,10 @@ export default function OperatorWorkspace({
                                   {badge.label}
                                 </span>
                               </div>
-                              <div className="mt-0.5 truncate text-[13px] font-medium text-[#18181B]">
+                              <div className="mt-0.5 truncate text-[13px] font-medium text-[#0F172A]">
                                 {clip.clipTitle}
                               </div>
-                              <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] text-[#78716C]">
+                              <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] text-[#475569]">
                                 <span>{clip.socialHandle}</span>
                                 <span>{clip.durationLabel}</span>
                               </div>
@@ -723,21 +723,21 @@ export default function OperatorWorkspace({
                   </div>
 
                   {/* Real 9:16 UGC Clip Preview (Sofia Photographic Frame + Frosted Controls) */}
-                  <div className="flex flex-col justify-between border-b border-[#ECE8DF] bg-white p-5 xl:col-span-4 xl:border-r xl:border-b-0">
+                  <div className="flex flex-col justify-between border-b border-[#E2E8F0] bg-white p-5 xl:col-span-4 xl:border-r xl:border-b-0">
                     <div>
                       <div className="mb-3 flex items-center justify-between gap-2">
                         <span
-                          className="min-w-0 truncate font-mono text-[11px] text-[#78716C]"
+                          className="min-w-0 truncate font-mono text-[11px] text-[#475569]"
                           translate="no"
                         >
                           {selectedClip.r2ObjectKey}
                         </span>
-                        <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#18181B]">
+                        <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#0F172A]">
                           {formatSeconds(playheadSec)} / {selectedClip.durationLabel}
                         </span>
                       </div>
 
-                      <div className="relative mx-auto flex aspect-[9/13] max-w-[295px] flex-col justify-between overflow-hidden rounded-2xl border border-[#E6E1D6] bg-[#18181B] p-3.5 text-white shadow-md">
+                      <div className="relative mx-auto flex aspect-[9/13] max-w-[295px] flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#0F172A] p-3.5 text-white shadow-md">
                         <img
                           src="/images/creator-clip-sofia.jpg"
                           alt={`${selectedClip.creatorHandle} draft clip preview`}
@@ -748,10 +748,10 @@ export default function OperatorWorkspace({
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#18181B]/65 via-[#18181B]/20 to-[#18181B]/95" />
 
                         <div className="relative flex items-center justify-between font-mono text-[10px]">
-                          <span className="rounded-full bg-[#18181B]/70 px-2.5 py-1 backdrop-blur-md">
+                          <span className="rounded-full bg-[#0F172A]/70 px-2.5 py-1 backdrop-blur-md">
                             {selectedClip.clientName} · R2
                           </span>
-                          <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-[#18181B]">
+                          <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-[#0F172A]">
                             SHA:{selectedClip.videoSha256.slice(0, 6)}
                           </span>
                         </div>
@@ -766,7 +766,7 @@ export default function OperatorWorkspace({
                             </div>
                           )}
 
-                          <div className="rounded-xl border border-white/15 bg-[#18181B]/80 p-3 backdrop-blur-md">
+                          <div className="rounded-xl border border-white/15 bg-[#0F172A]/80 p-3 backdrop-blur-md">
                             <div className="flex items-center justify-between font-mono text-[10px]">
                               <span
                                 className={
@@ -785,7 +785,7 @@ export default function OperatorWorkspace({
                             </p>
                           </div>
 
-                          <div className="rounded-xl bg-[#18181B]/75 p-2.5 backdrop-blur-md">
+                          <div className="rounded-xl bg-[#0F172A]/75 p-2.5 backdrop-blur-md">
                             <input
                               type="range"
                               min={0}
@@ -793,7 +793,7 @@ export default function OperatorWorkspace({
                               value={playheadSec}
                               onChange={(e) => setPlayheadSec(Number(e.target.value))}
                               aria-label="Scrub video timeline"
-                              className="h-1.5 w-full cursor-pointer accent-[#818CF8]"
+                              className="h-1.5 w-full cursor-pointer accent-[#3B82F6]"
                             />
                             <div className="mt-2 flex flex-wrap gap-1.5">
                               {selectedClip.qaResult.checks.map((chk) => (
@@ -803,9 +803,9 @@ export default function OperatorWorkspace({
                                   onClick={() => setPlayheadSec(chk.seconds)}
                                   className={`press-btn inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] ${
                                     chk.status === "flag"
-                                      ? "bg-[#C2410C] text-white"
+                                      ? "bg-[#B45309] text-white"
                                       : Math.abs(playheadSec - chk.seconds) <= 1
-                                      ? "bg-[#3730A3] text-white"
+                                      ? "bg-[#1D4ED8] text-white"
                                       : "bg-white/15 text-white/90 hover:bg-white/25"
                                   }`}
                                 >
@@ -823,10 +823,10 @@ export default function OperatorWorkspace({
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[#ECE8DF] pt-3 text-[12px] text-[#57534E]">
+                    <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-3 text-[12px] text-[#475569]">
                       <span>
                         30d First-Pass:{" "}
-                        <strong className="font-mono text-[#18181B]">
+                        <strong className="font-mono text-[#0F172A]">
                           {selectedClip.firstPassApprovalRate}%
                         </strong>
                       </span>
@@ -839,20 +839,20 @@ export default function OperatorWorkspace({
                   {/* Brief Checklist + 60-30-10 Calm Action Buttons */}
                   <div className="flex flex-col justify-between p-5 xl:col-span-5">
                     <div>
-                      <div className="flex items-center justify-between gap-2 border-b border-[#ECE8DF] pb-3.5">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
                         <div>
-                          <div className="font-mono text-[11px] text-[#78716C]">
+                          <div className="font-mono text-[11px] text-[#475569]">
                             {selectedClip.briefRef} · Burner {selectedClip.socialHandle}
                           </div>
-                          <h2 className="mt-0.5 text-[17px] font-semibold text-[#18181B]">
+                          <h2 className="mt-0.5 text-[17px] font-semibold text-[#0F172A]">
                             {selectedClip.clipTitle}
                           </h2>
                         </div>
                         <span
                           className={`rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold ${
                             clipHasIssue
-                              ? "bg-[#FFF4ED] text-[#C2410C]"
-                              : "bg-[#ECFDF3] text-[#15803D]"
+                              ? "bg-[#FFFBEB] text-[#B45309]"
+                              : "bg-[#F0FDF4] text-[#15803D]"
                           }`}
                         >
                           {selectedClip.isDuplicateHash
@@ -861,7 +861,7 @@ export default function OperatorWorkspace({
                         </span>
                       </div>
 
-                      <div className="mt-3.5 divide-y divide-[#ECE8DF] overflow-hidden rounded-xl border border-[#E6E1D6]">
+                      <div className="mt-3.5 divide-y divide-[#E2E8F0] overflow-hidden rounded-xl border border-[#E2E8F0]">
                         {selectedClip.qaResult.checks.map((chk) => (
                           <button
                             key={`${selectedClip.id}-${chk.timestamp}-${chk.title}`}
@@ -869,33 +869,33 @@ export default function OperatorWorkspace({
                             onClick={() => setPlayheadSec(chk.seconds)}
                             className={`flex w-full items-start gap-3 p-3 text-left transition-colors ${
                               chk.status === "flag"
-                                ? "bg-[#FFF4ED]/65 hover:bg-[#FFF4ED]"
-                                : "bg-white hover:bg-[#FAF9F5]"
+                                ? "bg-[#FFFBEB]/65 hover:bg-[#FFFBEB]"
+                                : "bg-white hover:bg-[#F8FAFC]"
                             }`}
                           >
                             <span
                               className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                                 chk.status === "flag"
-                                  ? "bg-[#C2410C] text-white"
-                                  : "bg-[#F5F3EE] text-[#18181B]"
+                                  ? "bg-[#B45309] text-white"
+                                  : "bg-[#F8FAFC] text-[#0F172A]"
                               }`}
                             >
                               {chk.timestamp}
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between">
-                                <span className="text-[13px] font-semibold text-[#18181B]">
+                                <span className="text-[13px] font-semibold text-[#0F172A]">
                                   {chk.title}
                                 </span>
                                 <span
                                   className={`text-[11px] font-semibold ${
-                                    chk.status === "flag" ? "text-[#C2410C]" : "text-[#15803D]"
+                                    chk.status === "flag" ? "text-[#B45309]" : "text-[#15803D]"
                                   }`}
                                 >
                                   {chk.status === "flag" ? "Flag" : "Pass"}
                                 </span>
                               </div>
-                              <p className="mt-0.5 text-[12px] text-[#57534E]">{chk.detail}</p>
+                              <p className="mt-0.5 text-[12px] text-[#475569]">{chk.detail}</p>
                             </div>
                           </button>
                         ))}
@@ -904,7 +904,7 @@ export default function OperatorWorkspace({
                       <div className="mt-4">
                         <label
                           htmlFor="qa-discord-msg"
-                          className="mb-1.5 block text-[12px] font-semibold text-[#18181B]"
+                          className="mb-1.5 block text-[12px] font-semibold text-[#0F172A]"
                         >
                           Discord Thread Reply (#submissions)
                         </label>
@@ -918,21 +918,21 @@ export default function OperatorWorkspace({
                               [selectedClip.id]: e.target.value,
                             }))
                           }
-                          className="w-full rounded-xl border border-[#E6E1D6] bg-[#FAF9F5] p-3 text-[12px] leading-[1.5] text-[#18181B] focus:border-[#3730A3] focus:bg-white"
+                          className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[12px] leading-[1.5] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
                         />
                       </div>
                     </div>
 
-                    {/* 60-30-10 Buttons: ONE Royal Indigo Primary + Quiet Neutral Secondary */}
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#ECE8DF] pt-4">
+                    {/* 60-30-10 Buttons: ONE Deep Cobalt Primary + Quiet Neutral Secondary */}
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-4">
                       <button
                         type="button"
                         disabled={busyQa}
                         onClick={() => handleQaDecision("request_fix")}
                         className={`press-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold ${
                           clipHasIssue
-                            ? "bg-[#3730A3] text-white shadow-xs hover:bg-[#312E81]"
-                            : "border border-[#D8D1C4] bg-white text-[#18181B] hover:bg-[#FAF9F5]"
+                            ? "bg-[#1D4ED8] text-white shadow-xs hover:bg-[#1E40AF]"
+                            : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
                         }`}
                       >
                         <kbd className="rounded bg-current/15 px-1 font-mono text-[10px]">R</kbd>
@@ -945,8 +945,8 @@ export default function OperatorWorkspace({
                         onClick={() => handleQaDecision("approve")}
                         className={`press-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold ${
                           !clipHasIssue
-                            ? "bg-[#3730A3] text-white shadow-xs hover:bg-[#312E81]"
-                            : "border border-[#D8D1C4] bg-white text-[#18181B] hover:border-[#15803D] hover:text-[#15803D]"
+                            ? "bg-[#1D4ED8] text-white shadow-xs hover:bg-[#1E40AF]"
+                            : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#15803D] hover:text-[#15803D]"
                         }`}
                       >
                         <kbd className="rounded bg-current/10 px-1 font-mono text-[10px]">A</kbd>
@@ -957,7 +957,7 @@ export default function OperatorWorkspace({
                         type="button"
                         disabled={busyQa}
                         onClick={() => handleQaDecision("reject_duplicate")}
-                        className="press-btn ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#E6E1D6] bg-[#FAF9F5] px-3 py-2 text-[12px] font-medium text-[#57534E] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                        className="press-btn ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[12px] font-medium text-[#475569] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                       >
                         <kbd className="rounded bg-black/5 px-1 font-mono text-[10px]">X</kbd>
                         <span>Reject Dup</span>
@@ -970,13 +970,13 @@ export default function OperatorWorkspace({
               {/* Sub-tab B: Spark Code Expiry Radar */}
               {qaSubTab === "spark" && (
                 <div className="editorial-panel overflow-hidden bg-white">
-                  <div className="flex items-center justify-between border-b border-[#ECE8DF] bg-[#FAF9F5] px-5 py-3 text-[12px]">
-                    <span className="font-semibold text-[#18181B]">
+                  <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 text-[12px]">
+                    <span className="font-semibold text-[#0F172A]">
                       Active Paid TikTok Spark Ads Codes (Auto-warns at T-7d and T-3d)
                     </span>
-                    <span className="text-[#57534E]">Prevents silent Error 4025 ad shutdowns</span>
+                    <span className="text-[#475569]">Prevents silent Error 4025 ad shutdowns</span>
                   </div>
-                  <div className="divide-y divide-[#ECE8DF]">
+                  <div className="divide-y divide-[#E2E8F0]">
                     {sparkItems.map((item) => (
                       <div
                         key={item.id}
@@ -984,17 +984,17 @@ export default function OperatorWorkspace({
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[14px] font-semibold text-[#18181B]">
+                            <span className="text-[14px] font-semibold text-[#0F172A]">
                               {item.clipTitle}
                             </span>
-                            <span className="font-mono text-[11px] text-[#57534E]">
+                            <span className="font-mono text-[11px] text-[#475569]">
                               {item.creatorHandle}
                             </span>
-                            <span className="rounded-md bg-[#F5F3EE] px-2 py-0.5 font-mono text-[10px] text-[#18181B]">
+                            <span className="rounded-md bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] text-[#0F172A]">
                               {item.sparkCode}
                             </span>
                           </div>
-                          <div className="mt-1 text-[12px] text-[#57534E]">
+                          <div className="mt-1 text-[12px] text-[#475569]">
                             {item.activeSpendLabel} · Expires {item.expiresDateLabel}
                           </div>
                         </div>
@@ -1005,8 +1005,8 @@ export default function OperatorWorkspace({
                               item.status === "expiring_soon"
                                 ? "bg-[#FEF2F2] text-[#B91C1C]"
                                 : item.status === "renewal_requested"
-                                ? "bg-[#EEF2FF] text-[#3730A3]"
-                                : "bg-[#ECFDF3] text-[#15803D]"
+                                ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                                : "bg-[#F0FDF4] text-[#15803D]"
                             }`}
                           >
                             {item.status === "renewal_requested"
@@ -1017,7 +1017,7 @@ export default function OperatorWorkspace({
                             <button
                               type="button"
                               onClick={() => handleSparkRenewal(item)}
-                              className="press-btn rounded-full bg-[#3730A3] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#312E81]"
+                              className="press-btn rounded-full bg-[#1D4ED8] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#1E40AF]"
                             >
                               Request 60d Renewal
                             </button>
@@ -1032,10 +1032,10 @@ export default function OperatorWorkspace({
               {/* Sub-tab C: Sample & Streak Watchlist */}
               {qaSubTab === "watchlist" && (
                 <div className="editorial-panel overflow-hidden bg-white">
-                  <div className="border-b border-[#ECE8DF] bg-[#FAF9F5] px-5 py-3 text-[12px] font-semibold text-[#18181B]">
+                  <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 text-[12px] font-semibold text-[#0F172A]">
                     7 / 14 / 21-Day TikTok Shop Sample Follow-ups &amp; Daily Burner Streak Alerts
                   </div>
-                  <div className="divide-y divide-[#ECE8DF]">
+                  <div className="divide-y divide-[#E2E8F0]">
                     {watchlist.map((item) => (
                       <div
                         key={item.id}
@@ -1043,15 +1043,15 @@ export default function OperatorWorkspace({
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-[13px] font-semibold text-[#18181B]">
+                            <span className="font-mono text-[13px] font-semibold text-[#0F172A]">
                               {item.creatorHandle}
                             </span>
-                            <span className="text-[12px] text-[#57534E]">{item.clientName}</span>
-                            <span className="rounded-full bg-[#FFF4ED] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#C2410C]">
+                            <span className="text-[12px] text-[#475569]">{item.clientName}</span>
+                            <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B45309]">
                               Day {item.daysElapsed}
                             </span>
                           </div>
-                          <p className="mt-1 text-[12px] text-[#57534E]">{item.detail}</p>
+                          <p className="mt-1 text-[12px] text-[#475569]">{item.detail}</p>
                         </div>
 
                         <button
@@ -1060,8 +1060,8 @@ export default function OperatorWorkspace({
                           onClick={() => handleWatchlistNudge(item)}
                           className={`press-btn rounded-full px-3.5 py-1.5 text-[12px] font-medium ${
                             item.nudged
-                              ? "bg-[#ECFDF3] text-[#15803D]"
-                              : "border border-[#D8D1C4] bg-white text-[#18181B] hover:border-[#3730A3] hover:text-[#3730A3]"
+                              ? "bg-[#F0FDF4] text-[#15803D]"
+                              : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
                           }`}
                         >
                           {item.nudged ? "Discord Nudge Sent ✓" : "Send 1-Click Nudge"}
@@ -1082,63 +1082,63 @@ export default function OperatorWorkspace({
               {/* Calm 60-30-10 KPI Row */}
               <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
                 <div className="editorial-panel p-4">
-                  <div className="text-[12px] font-medium text-[#57534E]">
+                  <div className="text-[12px] font-medium text-[#475569]">
                     Bucket 1 · Ready to Pay
                   </div>
                   <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums text-[#15803D]">
                     {formatMoney(audit.verifiedReadyCents)}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#57534E]">
+                  <div className="mt-1 text-[11px] text-[#475569]">
                     {audit.creatorCount - audit.exceptions.length} legal payees cleared
                   </div>
                 </div>
 
                 <div className="editorial-panel p-4">
-                  <div className="text-[12px] font-medium text-[#57534E]">
+                  <div className="text-[12px] font-medium text-[#475569]">
                     Bucket 2 · Hold for Audit
                   </div>
                   <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums text-[#B91C1C]">
                     {formatMoney(audit.fraudHeldCents)}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#57534E]">
+                  <div className="mt-1 text-[11px] text-[#475569]">
                     2+ signals required (zero false holds)
                   </div>
                 </div>
 
                 <div className="editorial-panel p-4">
-                  <div className="text-[12px] font-medium text-[#57534E]">
+                  <div className="text-[12px] font-medium text-[#475569]">
                     Bucket 3 · Compliance Blocked
                   </div>
-                  <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums text-[#C2410C]">
+                  <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums text-[#B45309]">
                     {formatMoney(audit.taxHeldCents)}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#57534E]">
+                  <div className="mt-1 text-[11px] text-[#475569]">
                     2026 Fed {formatMoney(rules.federal1099ThresholdCents)} / State{" "}
                     {formatMoney(rules.stateTaxThresholdCents)}
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-[#1E1B4B] p-4 text-white shadow-sm">
-                  <div className="text-[12px] font-medium text-[#C7D2FE]">
+                <div className="rounded-2xl bg-[#0F172A] p-4 text-white shadow-sm">
+                  <div className="text-[12px] font-medium text-[#CBD5E1]">
                     Cash Protected This Cycle
                   </div>
                   <div className="mt-1.5 font-mono text-[24px] font-semibold tabular-nums">
                     {formatMoney(audit.cashProtectedCents)}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#C7D2FE]/80">
+                  <div className="mt-1 text-[11px] text-[#CBD5E1]/80">
                     Gross batch: {formatMoney(audit.totalBatchCents)}
                   </div>
                 </div>
               </div>
 
               {/* Action Strip */}
-              <div className="editorial-panel flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F5] px-5 py-3.5">
-                <div className="text-[13px] text-[#57534E]">
-                  <strong className="text-[#18181B]">
+              <div className="editorial-panel flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC] px-5 py-3.5">
+                <div className="text-[13px] text-[#475569]">
+                  <strong className="text-[#0F172A]">
                     {audit.burnerAccountCount} burner accounts
                   </strong>{" "}
                   rolled up into{" "}
-                  <strong className="text-[#18181B]">{audit.creatorCount} legal payees</strong>.
+                  <strong className="text-[#0F172A]">{audit.creatorCount} legal payees</strong>.
                   Zero cash moves until you confirm.
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1146,7 +1146,7 @@ export default function OperatorWorkspace({
                     type="button"
                     disabled={auditing}
                     onClick={() => runAuditApi({})}
-                    className="press-btn rounded-full border border-[#D8D1C4] bg-white px-4 py-1.5 text-[12px] font-semibold text-[#18181B] hover:border-[#18181B]"
+                    className="press-btn rounded-full border border-[#CBD5E1] bg-white px-4 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#0F172A]"
                   >
                     {auditing ? "Recalculating…" : "Re-Run Audit"}
                   </button>
@@ -1154,7 +1154,7 @@ export default function OperatorWorkspace({
                     type="button"
                     disabled={auditing}
                     onClick={() => setShowConfirmPayout(true)}
-                    className="press-btn inline-flex items-center gap-1.5 rounded-full bg-[#3730A3] px-4 py-1.5 text-[12px] font-semibold text-white shadow-xs hover:bg-[#312E81]"
+                    className="press-btn inline-flex items-center gap-1.5 rounded-full bg-[#1D4ED8] px-4 py-1.5 text-[12px] font-semibold text-white shadow-xs hover:bg-[#1E40AF]"
                   >
                     <span>
                       Review &amp; Release Batch ({formatMoney(audit.verifiedReadyCents)})
@@ -1167,7 +1167,7 @@ export default function OperatorWorkspace({
               {disbursement && (
                 <div
                   aria-live="polite"
-                  className="rounded-2xl border border-[#BBF7D0] bg-[#ECFDF3] p-4 text-[13px] text-[#14532D]"
+                  className="rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] p-4 text-[13px] text-[#14532D]"
                 >
                   <div className="flex items-center justify-between font-semibold">
                     <span className="inline-flex items-center gap-1.5">
@@ -1198,7 +1198,7 @@ export default function OperatorWorkspace({
                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
                               isFraud
                                 ? "bg-[#FEF2F2] text-[#B91C1C]"
-                                : "bg-[#FFF4ED] text-[#C2410C]"
+                                : "bg-[#FFFBEB] text-[#B45309]"
                             }`}
                           >
                             <AlertIcon className="h-3 w-3" />
@@ -1206,17 +1206,17 @@ export default function OperatorWorkspace({
                           </span>
                           <span
                             className={`font-mono text-[15px] font-semibold tabular-nums ${
-                              isFraud ? "text-[#B91C1C]" : "text-[#C2410C]"
+                              isFraud ? "text-[#B91C1C]" : "text-[#B45309]"
                             }`}
                           >
                             {formatMoney(ex.heldCents)} held
                           </span>
                         </div>
 
-                        <h3 className="mt-2.5 text-[14px] font-semibold text-[#18181B]">
+                        <h3 className="mt-2.5 text-[14px] font-semibold text-[#0F172A]">
                           {ex.headline}
                         </h3>
-                        <ul className="mt-2 space-y-1 text-[12px] text-[#57534E]">
+                        <ul className="mt-2 space-y-1 text-[12px] text-[#475569]">
                           {ex.signals.map((sig) => (
                             <li key={sig}>· {sig}</li>
                           ))}
@@ -1235,7 +1235,7 @@ export default function OperatorWorkspace({
                                   ex.analyticsProofPrompt!
                                 )
                               }
-                              className="press-btn rounded-full bg-[#18181B] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#3730A3] disabled:opacity-60"
+                              className="press-btn rounded-full bg-[#0F172A] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                             >
                               {proofRequestedFor[ex.creatorId]
                                 ? "15s Analytics Request Sent ✓"
@@ -1247,14 +1247,14 @@ export default function OperatorWorkspace({
                               type="button"
                               disabled={auditing}
                               onClick={() => runAuditApi({ devonW9Submitted: true })}
-                              className="press-btn rounded-full bg-[#3730A3] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#312E81]"
+                              className="press-btn rounded-full bg-[#1D4ED8] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#1E40AF]"
                             >
                               Simulate Devon Signs W-9 (Release $640)
                             </button>
                           )}
                           <Link
                             href={`/portal?creator=${ex.creatorId}`}
-                            className="text-[12px] font-semibold text-[#3730A3] hover:underline"
+                            className="text-[12px] font-semibold text-[#1D4ED8] hover:underline"
                           >
                             Inspect Portal →
                           </Link>
@@ -1269,7 +1269,7 @@ export default function OperatorWorkspace({
               <div className="editorial-panel overflow-x-auto bg-white">
                 <table className="w-full min-w-[880px] border-collapse text-left text-[13px]">
                   <thead>
-                    <tr className="border-b border-[#ECE8DF] bg-[#FAF9F5] text-[11px] font-medium text-[#57534E]">
+                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-medium text-[#475569]">
                       <th className="px-4 py-3">Legal Payee &amp; Burner Fleet</th>
                       <th className="px-3 py-3">Tax Form</th>
                       <th className="px-3 py-3 text-right">Clips</th>
@@ -1280,20 +1280,20 @@ export default function OperatorWorkspace({
                       <th className="px-4 py-3">Bucket</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECE8DF]">
+                  <tbody className="divide-y divide-[#E2E8F0]">
                     {audit.creators.map((c) => {
                       const isExpanded = expandedPayeeId === c.creatorId;
                       const held = c.fraudHeldCents + c.taxHeldCents;
                       const bucketCls =
                         c.bucket === "READY_TO_PAY"
-                          ? "bg-[#ECFDF3] text-[#15803D]"
+                          ? "bg-[#F0FDF4] text-[#15803D]"
                           : c.bucket === "HOLD_FOR_AUDIT"
                           ? "bg-[#FEF2F2] text-[#B91C1C]"
-                          : "bg-[#FFF4ED] text-[#C2410C]";
+                          : "bg-[#FFFBEB] text-[#B45309]";
 
                       return (
                         <React.Fragment key={c.creatorId}>
-                          <tr className={isExpanded ? "bg-[#FAF9F5]" : "hover:bg-[#FAF9F5]/65"}>
+                          <tr className={isExpanded ? "bg-[#F8FAFC]" : "hover:bg-[#F8FAFC]/65"}>
                             <td className="px-4 py-3.5">
                               <button
                                 type="button"
@@ -1303,16 +1303,16 @@ export default function OperatorWorkspace({
                               >
                                 <ChevronDownIcon
                                   rotated={isExpanded}
-                                  className="h-3.5 w-3.5 shrink-0 text-[#78716C]"
+                                  className="h-3.5 w-3.5 shrink-0 text-[#475569]"
                                 />
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] font-mono text-[10px] font-semibold text-[#3730A3]">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] font-mono text-[10px] font-semibold text-[#1D4ED8]">
                                   {getInitials(c.displayName)}
                                 </span>
                                 <div>
-                                  <div className="font-semibold text-[#18181B]">
+                                  <div className="font-semibold text-[#0F172A]">
                                     {c.legalEntityName}
                                   </div>
-                                  <div className="font-mono text-[11px] text-[#57534E]">
+                                  <div className="font-mono text-[11px] text-[#475569]">
                                     {c.socialAccounts.length} account
                                     {c.socialAccounts.length > 1 ? "s" : ""} ·{" "}
                                     {c.payoutRail.toUpperCase()} ···· {c.payoutLast4}
@@ -1326,7 +1326,7 @@ export default function OperatorWorkspace({
                                   {c.taxFormType} ✓
                                 </span>
                               ) : (
-                                <span className="font-semibold text-[#C2410C]">MISSING</span>
+                                <span className="font-semibold text-[#B45309]">MISSING</span>
                               )}
                             </td>
                             <td className="px-3 py-3.5 text-right font-mono tabular-nums">
@@ -1340,12 +1340,12 @@ export default function OperatorWorkspace({
                             </td>
                             <td
                               className={`px-3 py-3.5 text-right font-mono tabular-nums ${
-                                held > 0 ? "font-semibold text-[#B91C1C]" : "text-[#78716C]"
+                                held > 0 ? "font-semibold text-[#B91C1C]" : "text-[#475569]"
                               }`}
                             >
                               {held > 0 ? `-${formatMoney(held)}` : "$0.00"}
                             </td>
-                            <td className="px-3 py-3.5 text-right font-mono font-semibold tabular-nums text-[#18181B]">
+                            <td className="px-3 py-3.5 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
                               {formatMoney(c.readyToPayCents)}
                             </td>
                             <td className="px-4 py-3.5">
@@ -1358,15 +1358,15 @@ export default function OperatorWorkspace({
                           </tr>
 
                           {isExpanded && (
-                            <tr className="bg-[#FAF9F5]">
+                            <tr className="bg-[#F8FAFC]">
                               <td colSpan={8} className="px-5 py-3.5">
-                                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534E]">
+                                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <span>Burner fleet rolled up:</span>
                                     {c.socialAccounts.map((acc) => (
                                       <span
                                         key={acc.handle}
-                                        className="rounded-md border border-[#E6E1D6] bg-white px-2 py-0.5 font-mono text-[10px] text-[#18181B]"
+                                        className="rounded-md border border-[#E2E8F0] bg-white px-2 py-0.5 font-mono text-[10px] text-[#0F172A]"
                                       >
                                         {acc.handle} ({acc.healthStatus})
                                       </span>
@@ -1374,20 +1374,20 @@ export default function OperatorWorkspace({
                                   </div>
                                   <span className="font-mono">
                                     Batch key:{" "}
-                                    <strong className="text-[#18181B]">{c.idempotencyKey}</strong>
+                                    <strong className="text-[#0F172A]">{c.idempotencyKey}</strong>
                                   </span>
                                 </div>
-                                <div className="divide-y divide-[#ECE8DF] overflow-hidden rounded-xl border border-[#E6E1D6] bg-white">
+                                <div className="divide-y divide-[#E2E8F0] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
                                   {c.videos.map((v) => (
                                     <div
                                       key={v.videoId}
                                       className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[12px]"
                                     >
                                       <div>
-                                        <span className="font-medium text-[#18181B]">
+                                        <span className="font-medium text-[#0F172A]">
                                           {v.clipTitle}
                                         </span>
-                                        <span className="ml-2 font-mono text-[11px] text-[#78716C]">
+                                        <span className="ml-2 font-mono text-[11px] text-[#475569]">
                                           {v.socialHandle} · {v.views.toLocaleString("en-US")} views
                                           · {v.lockStatus}
                                         </span>
@@ -1398,7 +1398,7 @@ export default function OperatorWorkspace({
                                             Held {formatMoney(v.heldCents)}
                                           </span>
                                         )}
-                                        <span className="font-semibold text-[#18181B]">
+                                        <span className="font-semibold text-[#0F172A]">
                                           {formatMoney(v.totalPayableCents)}
                                         </span>
                                       </div>
@@ -1424,20 +1424,20 @@ export default function OperatorWorkspace({
             <div className="space-y-5">
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                 <div className="editorial-panel p-5">
-                  <div className="text-[12px] font-medium text-[#57534E]">Active Burner Fleet</div>
+                  <div className="text-[12px] font-medium text-[#475569]">Active Burner Fleet</div>
                   <div className="mt-1.5 font-mono text-[28px] font-semibold tabular-nums text-[#15803D]">
                     {totalBurnersSummary.active}
                   </div>
-                  <div className="mt-0.5 text-[12px] text-[#57534E]">
+                  <div className="mt-0.5 text-[12px] text-[#475569]">
                     Healthy rolling 5-video avg (&gt;1,000 views)
                   </div>
                 </div>
                 <div className="editorial-panel p-5">
-                  <div className="text-[12px] font-medium text-[#57534E]">Warming Fleet</div>
-                  <div className="mt-1.5 font-mono text-[28px] font-semibold tabular-nums text-[#3730A3]">
+                  <div className="text-[12px] font-medium text-[#475569]">Warming Fleet</div>
+                  <div className="mt-1.5 font-mono text-[28px] font-semibold tabular-nums text-[#1D4ED8]">
                     {totalBurnersSummary.warming}
                   </div>
-                  <div className="mt-0.5 text-[12px] text-[#57534E]">
+                  <div className="mt-0.5 text-[12px] text-[#475569]">
                     Dedicated devices in 7-day warmup
                   </div>
                 </div>
@@ -1455,11 +1455,11 @@ export default function OperatorWorkspace({
               </div>
 
               <div className="editorial-panel overflow-x-auto bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECE8DF] bg-[#FAF9F5] px-5 py-3 text-[12px]">
-                  <span className="font-semibold text-[#18181B]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 text-[12px]">
+                  <span className="font-semibold text-[#0F172A]">
                     Weekly Client Margin &amp; SLA Performance (Monday Review)
                   </span>
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-[#57534E]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-[#475569]">
                     <input
                       type="checkbox"
                       checked={rules.excludeUnder1kViewsFromEcpm}
@@ -1471,7 +1471,7 @@ export default function OperatorWorkspace({
                           },
                         })
                       }
-                      className="accent-[#3730A3]"
+                      className="accent-[#1D4ED8]"
                     />
                     <span>Exclude &lt;1,000-view posts from SLA eCPM</span>
                   </label>
@@ -1479,7 +1479,7 @@ export default function OperatorWorkspace({
 
                 <table className="w-full min-w-[780px] border-collapse text-left text-[13px]">
                   <thead>
-                    <tr className="border-b border-[#ECE8DF] text-[11px] font-medium text-[#57534E]">
+                    <tr className="border-b border-[#E2E8F0] text-[11px] font-medium text-[#475569]">
                       <th className="px-5 py-3">Client Account</th>
                       <th className="px-3 py-3 text-right">Monthly Retainer</th>
                       <th className="px-3 py-3 text-right">Weekly Creator Pay</th>
@@ -1489,10 +1489,10 @@ export default function OperatorWorkspace({
                       <th className="px-5 py-3 text-right">Fleet (Act / Warm / Ban)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECE8DF]">
+                  <tbody className="divide-y divide-[#E2E8F0]">
                     {margins.map((m) => (
-                      <tr key={m.clientId} className="hover:bg-[#FAF9F5]">
-                        <td className="px-5 py-3.5 font-semibold text-[#18181B]">{m.clientName}</td>
+                      <tr key={m.clientId} className="hover:bg-[#F8FAFC]">
+                        <td className="px-5 py-3.5 font-semibold text-[#0F172A]">{m.clientName}</td>
                         <td className="px-3 py-3.5 text-right font-mono tabular-nums">
                           {formatMoney(m.monthlyRetainerCents)}
                         </td>
@@ -1510,7 +1510,7 @@ export default function OperatorWorkspace({
                         </td>
                         <td className="px-5 py-3.5 text-right font-mono text-[12px] tabular-nums">
                           <span className="text-[#15803D]">{m.activeBurners}</span> /{" "}
-                          <span className="text-[#3730A3]">{m.warmingBurners}</span> /{" "}
+                          <span className="text-[#1D4ED8]">{m.warmingBurners}</span> /{" "}
                           <span className="text-[#B91C1C]">{m.shadowbannedBurners}</span>
                         </td>
                       </tr>
@@ -1539,21 +1539,21 @@ export default function OperatorWorkspace({
                                 isConnected ? "bg-[#15803D]" : "bg-[#B91C1C]"
                               }`}
                             />
-                            <h2 className="text-[14px] font-semibold text-[#18181B]">
+                            <h2 className="text-[14px] font-semibold text-[#0F172A]">
                               {conn.name}
                             </h2>
                           </div>
-                          <p className="mt-1 text-[12px] text-[#57534E]">{conn.role}</p>
+                          <p className="mt-1 text-[12px] text-[#475569]">{conn.role}</p>
                         </div>
 
-                        <span className="shrink-0 rounded-full border border-[#E6E1D6] bg-[#FAF9F5] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#18181B]">
+                        <span className="shrink-0 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#0F172A]">
                           {conn.permissionLevel}
                         </span>
                       </div>
 
-                      <div className="mt-3.5 border-t border-[#ECE8DF] pt-3 text-[11px] text-[#57534E]">
+                      <div className="mt-3.5 border-t border-[#E2E8F0] pt-3 text-[11px] text-[#475569]">
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-[#18181B]">{conn.scopeLabel}</span>
+                          <span className="font-mono text-[#0F172A]">{conn.scopeLabel}</span>
                           <span>Last event: {conn.lastEventLabel}</span>
                         </div>
                         <div className="mt-1">{conn.healthNote}</div>
@@ -1564,7 +1564,7 @@ export default function OperatorWorkspace({
                           type="button"
                           disabled={!isConnected || simulatingProvider !== null}
                           onClick={() => handleSimulateOrReplayWebhook(conn.provider, "simulate")}
-                          className="press-btn inline-flex items-center gap-1.5 rounded-full border border-[#D8D1C4] bg-white px-3 py-1 text-[12px] font-medium text-[#18181B] hover:border-[#3730A3] hover:text-[#3730A3] disabled:opacity-40"
+                          className="press-btn inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-[12px] font-medium text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40"
                         >
                           <RefreshIcon className="h-3 w-3" />
                           <span>Send Test Event</span>
@@ -1573,7 +1573,7 @@ export default function OperatorWorkspace({
                         <button
                           type="button"
                           onClick={() => setDisconnectTarget(conn)}
-                          className="text-[12px] font-medium text-[#78716C] hover:text-[#B91C1C] hover:underline"
+                          className="text-[12px] font-medium text-[#475569] hover:text-[#B91C1C] hover:underline"
                         >
                           {isConnected ? "Disconnect" : "Reconnect"}
                         </button>
@@ -1584,26 +1584,26 @@ export default function OperatorWorkspace({
               </div>
 
               {/* Editable Agency Policy Rules */}
-              <div className="editorial-panel bg-[#FAF9F5] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E1D6] pb-3.5">
+              <div className="editorial-panel bg-[#F8FAFC] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
                   <div>
-                    <h2 className="text-[15px] font-semibold text-[#18181B]">
+                    <h2 className="text-[15px] font-semibold text-[#0F172A]">
                       Deterministic Payout &amp; Compliance Rules
                     </h2>
-                    <p className="text-[12px] text-[#57534E]">
+                    <p className="text-[12px] text-[#475569]">
                       Change any threshold below and watch Friday Payout Close recalculate live.
                     </p>
                   </div>
                   {rulesSavedNotice && (
-                    <span className="rounded-full bg-[#ECFDF3] px-3 py-1 text-[12px] font-medium text-[#15803D]">
+                    <span className="rounded-full bg-[#F0FDF4] px-3 py-1 text-[12px] font-medium text-[#15803D]">
                       {rulesSavedNotice}
                     </span>
                   )}
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                  <label className="block rounded-xl border border-[#E6E1D6] bg-white p-3.5">
-                    <span className="block text-[11px] font-medium text-[#57534E]">
+                  <label className="block rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+                    <span className="block text-[11px] font-medium text-[#475569]">
                       Payout #1 Tax Form Gate
                     </span>
                     <div className="mt-2 flex items-center gap-2">
@@ -1613,16 +1613,16 @@ export default function OperatorWorkspace({
                         onChange={(e) =>
                           setRules((r) => ({ ...r, gateFirstPayoutOnTaxForm: e.target.checked }))
                         }
-                        className="accent-[#3730A3]"
+                        className="accent-[#1D4ED8]"
                       />
-                      <span className="text-[13px] font-medium text-[#18181B]">
+                      <span className="text-[13px] font-medium text-[#0F172A]">
                         {rules.gateFirstPayoutOnTaxForm ? "Required before $1" : "Threshold only"}
                       </span>
                     </div>
                   </label>
 
-                  <label className="block rounded-xl border border-[#E6E1D6] bg-white p-3.5">
-                    <span className="block text-[11px] font-medium text-[#57534E]">
+                  <label className="block rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+                    <span className="block text-[11px] font-medium text-[#475569]">
                       2026 Federal 1099-NEC Cap
                     </span>
                     <select
@@ -1633,7 +1633,7 @@ export default function OperatorWorkspace({
                           federal1099ThresholdCents: Number(e.target.value),
                         }))
                       }
-                      className="mt-1.5 w-full rounded-lg border border-[#E6E1D6] bg-[#FAF9F5] px-2 py-1 font-mono text-[12px] text-[#18181B]"
+                      className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[12px] text-[#0F172A]"
                     >
                       <option value={200000}>$2,000 (2026 OBBBA)</option>
                       <option value={210000}>$2,100 (2027 Indexed)</option>
@@ -1641,8 +1641,8 @@ export default function OperatorWorkspace({
                     </select>
                   </label>
 
-                  <label className="block rounded-xl border border-[#E6E1D6] bg-white p-3.5">
-                    <span className="block text-[11px] font-medium text-[#57534E]">
+                  <label className="block rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+                    <span className="block text-[11px] font-medium text-[#475569]">
                       State Tax Reporting Cap
                     </span>
                     <select
@@ -1650,15 +1650,15 @@ export default function OperatorWorkspace({
                       onChange={(e) =>
                         setRules((r) => ({ ...r, stateTaxThresholdCents: Number(e.target.value) }))
                       }
-                      className="mt-1.5 w-full rounded-lg border border-[#E6E1D6] bg-[#FAF9F5] px-2 py-1 font-mono text-[12px] text-[#18181B]"
+                      className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[12px] text-[#0F172A]"
                     >
                       <option value={60000}>$600 (State Rules)</option>
                       <option value={200000}>$2,000 (Federal Only)</option>
                     </select>
                   </label>
 
-                  <label className="block rounded-xl border border-[#E6E1D6] bg-white p-3.5">
-                    <span className="block text-[11px] font-medium text-[#57534E]">
+                  <label className="block rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+                    <span className="block text-[11px] font-medium text-[#475569]">
                       View Attribution Lock Window
                     </span>
                     <select
@@ -1669,7 +1669,7 @@ export default function OperatorWorkspace({
                           attributionWindowDays: Number(e.target.value) as 7 | 14 | 30,
                         }))
                       }
-                      className="mt-1.5 w-full rounded-lg border border-[#E6E1D6] bg-[#FAF9F5] px-2 py-1 font-mono text-[12px] text-[#18181B]"
+                      className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[12px] text-[#0F172A]"
                     >
                       <option value={7}>7-Day Hard Lock</option>
                       <option value={14}>14-Day Hard Lock</option>
@@ -1679,7 +1679,7 @@ export default function OperatorWorkspace({
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-[#57534E]">
+                  <span className="font-mono text-[11px] text-[#475569]">
                     Inbound Endpoint: POST /api/webhooks/discord (HMAC verified · pgmq outbox)
                   </span>
                   <button
@@ -1689,7 +1689,7 @@ export default function OperatorWorkspace({
                       await runAuditApi({ nextRules: rules });
                       setRulesSavedNotice("Rules applied & Friday ledger recalculated.");
                     }}
-                    className="press-btn rounded-full bg-[#3730A3] px-4 py-2 text-[12px] font-semibold text-white shadow-xs hover:bg-[#312E81]"
+                    className="press-btn rounded-full bg-[#1D4ED8] px-4 py-2 text-[12px] font-semibold text-white shadow-xs hover:bg-[#1E40AF]"
                   >
                     {auditing ? "Recalculating…" : "Apply Rules & Recalculate Ledger"}
                   </button>
@@ -1698,16 +1698,16 @@ export default function OperatorWorkspace({
 
               {/* Event Delivery Log */}
               <div className="editorial-panel overflow-hidden bg-white">
-                <div className="flex items-center justify-between border-b border-[#ECE8DF] bg-[#FAF9F5] px-5 py-3 text-[12px]">
-                  <span className="font-semibold text-[#18181B]">
+                <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 text-[12px]">
+                  <span className="font-semibold text-[#0F172A]">
                     Event Delivery Log (15-Day Safe Replay · Idempotent)
                   </span>
-                  <span className="font-mono text-[11px] text-[#57534E]">
+                  <span className="font-mono text-[11px] text-[#475569]">
                     {webhookLogs.length} recent events
                   </span>
                 </div>
 
-                <div className="divide-y divide-[#ECE8DF]">
+                <div className="divide-y divide-[#E2E8F0]">
                   {webhookLogs.map((log) => (
                     <div
                       key={log.id}
@@ -1720,20 +1720,20 @@ export default function OperatorWorkspace({
                               log.status === "failed"
                                 ? "bg-[#FEF2F2] text-[#B91C1C]"
                                 : log.status === "replayed"
-                                ? "bg-[#EEF2FF] text-[#3730A3]"
-                                : "bg-[#ECFDF3] text-[#15803D]"
+                                ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                                : "bg-[#F0FDF4] text-[#15803D]"
                             }`}
                           >
                             HTTP {log.httpStatus} · {log.status.toUpperCase()}
                           </span>
-                          <span className="font-mono font-semibold text-[#18181B]">
+                          <span className="font-mono font-semibold text-[#0F172A]">
                             {log.provider}.{log.eventType}
                           </span>
-                          <span className="font-mono text-[10px] text-[#78716C]">
+                          <span className="font-mono text-[10px] text-[#475569]">
                             key:{log.idempotencyKey}
                           </span>
                         </div>
-                        <p className="mt-1 text-[#57534E]">{log.summary}</p>
+                        <p className="mt-1 text-[#475569]">{log.summary}</p>
                         {log.nextRetryLabel && (
                           <div className="mt-0.5 font-mono text-[11px] text-[#B91C1C]">
                             {log.nextRetryLabel}
@@ -1742,7 +1742,7 @@ export default function OperatorWorkspace({
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-[11px] tabular-nums text-[#78716C]">
+                        <span className="font-mono text-[11px] tabular-nums text-[#475569]">
                           {log.latencyMs}ms · {log.timestampLabel}
                         </span>
                         <button
@@ -1751,7 +1751,7 @@ export default function OperatorWorkspace({
                           onClick={() =>
                             handleSimulateOrReplayWebhook(log.provider, "replay", log.id)
                           }
-                          className="press-btn rounded-full border border-[#D8D1C4] bg-white px-3 py-1 text-[11px] font-semibold text-[#18181B] hover:border-[#3730A3] hover:text-[#3730A3]"
+                          className="press-btn rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-[11px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
                         >
                           Replay
                         </button>
@@ -1768,7 +1768,7 @@ export default function OperatorWorkspace({
       {/* Mercury-Style Deterministic Confirmation Modal */}
       {showConfirmPayout && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/45 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-payout-title"
@@ -1776,37 +1776,37 @@ export default function OperatorWorkspace({
             if (e.target === e.currentTarget) setShowConfirmPayout(false);
           }}
         >
-          <div className="modal-enter w-full max-w-[480px] rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-xl">
-            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[#3730A3]">
+          <div className="modal-enter w-full max-w-[480px] rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[#1D4ED8]">
               <LockIcon className="h-3.5 w-3.5" />
               <span>DETERMINISTIC MONEY-MOVEMENT CONFIRMATION</span>
             </div>
             <h2
               id="confirm-payout-title"
-              className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-[#18181B]"
+              className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-[#0F172A]"
             >
               Release {formatMoney(audit.verifiedReadyCents)} for Friday payout?
             </h2>
-            <p className="mt-1.5 text-[13px] text-[#57534E]">
+            <p className="mt-1.5 text-[13px] text-[#475569]">
               Review exact totals before queuing Dots Payouts + Wise Business draft batch:
             </p>
 
-            <div className="mt-4 divide-y divide-[#ECE8DF] overflow-hidden rounded-xl border border-[#E6E1D6] bg-[#FAF9F5] text-[13px]">
+            <div className="mt-4 divide-y divide-[#E2E8F0] overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[13px]">
               <div className="flex justify-between px-4 py-2.5">
-                <span className="text-[#57534E]">Verified Ready Payees</span>
+                <span className="text-[#475569]">Verified Ready Payees</span>
                 <span className="font-mono font-semibold text-[#15803D]">
                   {formatMoney(audit.verifiedReadyCents)}
                 </span>
               </div>
               <div className="flex justify-between px-4 py-2.5">
-                <span className="text-[#57534E]">Excluded · Bot Fraud Audit</span>
+                <span className="text-[#475569]">Excluded · Bot Fraud Audit</span>
                 <span className="font-mono font-semibold text-[#B91C1C]">
                   {formatMoney(audit.fraudHeldCents)}
                 </span>
               </div>
               <div className="flex justify-between px-4 py-2.5">
-                <span className="text-[#57534E]">Excluded · Missing W-9 / W-8BEN</span>
-                <span className="font-mono font-semibold text-[#C2410C]">
+                <span className="text-[#475569]">Excluded · Missing W-9 / W-8BEN</span>
+                <span className="font-mono font-semibold text-[#B45309]">
                   {formatMoney(audit.taxHeldCents)}
                 </span>
               </div>
@@ -1816,7 +1816,7 @@ export default function OperatorWorkspace({
               <button
                 type="button"
                 onClick={() => setShowConfirmPayout(false)}
-                className="press-btn rounded-full border border-[#D8D1C4] px-4 py-2 text-[13px] font-medium text-[#18181B] hover:bg-[#FAF9F5]"
+                className="press-btn rounded-full border border-[#CBD5E1] px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
               >
                 Cancel
               </button>
@@ -1827,7 +1827,7 @@ export default function OperatorWorkspace({
                   await runAuditApi({ approveBatchForWise: true });
                   setShowConfirmPayout(false);
                 }}
-                className="press-btn rounded-full bg-[#3730A3] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#312E81]"
+                className="press-btn rounded-full bg-[#1D4ED8] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#1E40AF]"
               >
                 Confirm &amp; Release Batch
               </button>
@@ -1839,19 +1839,19 @@ export default function OperatorWorkspace({
       {/* Attio-Style Deliberate Disconnect Warning Modal */}
       {disconnectTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/45 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           onClick={(e) => {
             if (e.target === e.currentTarget) setDisconnectTarget(null);
           }}
         >
-          <div className="modal-enter w-full max-w-[440px] rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-xl">
-            <h2 className="text-[18px] font-semibold text-[#18181B]">
+          <div className="modal-enter w-full max-w-[440px] rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl">
+            <h2 className="text-[18px] font-semibold text-[#0F172A]">
               {disconnectTarget.status === "connected" ? "Disconnect" : "Reconnect"}{" "}
               {disconnectTarget.name}?
             </h2>
-            <p className="mt-2 text-[13px] leading-[1.55] text-[#57534E]">
+            <p className="mt-2 text-[13px] leading-[1.55] text-[#475569]">
               {disconnectTarget.status === "connected"
                 ? disconnectTarget.disconnectWarning
                 : "Resuming this integration restores live webhook delivery immediately."}
@@ -1860,7 +1860,7 @@ export default function OperatorWorkspace({
               <button
                 type="button"
                 onClick={() => setDisconnectTarget(null)}
-                className="press-btn rounded-full border border-[#D8D1C4] px-4 py-2 text-[13px] font-medium text-[#18181B]"
+                className="press-btn rounded-full border border-[#CBD5E1] px-4 py-2 text-[13px] font-medium text-[#0F172A]"
               >
                 Cancel
               </button>
@@ -1868,7 +1868,7 @@ export default function OperatorWorkspace({
                 type="button"
                 onClick={confirmDisconnect}
                 className={`press-btn rounded-full px-4 py-2 text-[13px] font-semibold text-white ${
-                  disconnectTarget.status === "connected" ? "bg-[#B91C1C]" : "bg-[#3730A3]"
+                  disconnectTarget.status === "connected" ? "bg-[#B91C1C]" : "bg-[#1D4ED8]"
                 }`}
               >
                 {disconnectTarget.status === "connected" ? "Yes, Disconnect" : "Reconnect"}
