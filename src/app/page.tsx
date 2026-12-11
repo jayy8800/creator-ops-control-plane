@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertIcon, ArrowRightIcon, CheckIcon, LockIcon } from "@/components/Icons";
+import { ArrowRightIcon, CheckIcon } from "@/components/Icons";
 import LandingHeroShowcase from "@/components/LandingHeroShowcase";
 
 export default function LandingPage() {
@@ -100,7 +100,7 @@ export default function LandingPage() {
         </section>
 
         {/* ============================================================ */}
-        {/* BAND 2: BEFORE vs AFTER VISUAL BREAK (INSTANT CLARITY)       */}
+        {/* BAND 2: VISUAL BEFORE vs AFTER SCENE (ZERO WALLS OF TEXT)    */}
         {/* ============================================================ */}
         <section id="before-after" className="mx-auto max-w-[1160px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="mx-auto max-w-[660px] text-center">
@@ -111,129 +111,185 @@ export default function LandingPage() {
               </span>{" "}
               past 25 creators.
             </h2>
-            <p className="mt-3 text-[15px] leading-[1.6] text-[#57534E]">
-              Every Friday turns into a manual scramble of dead links, view math, and angry DMs.
-              Here is what changes the week you plug Cadence Ops in.
-            </p>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* BEFORE CARD */}
-            <div className="rounded-3xl border border-[#E7DDD0] bg-[#EFEAE1] p-6 sm:p-8">
+            {/* LEFT VISUAL SCENE: FRIDAY CHAOS (SHOW, DON'T TELL) */}
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E7DDD0] bg-[#EFEAE1] p-6 sm:p-7">
               <div className="flex items-center justify-between">
                 <span className="rounded-full bg-[#FFF4ED] px-3 py-1 text-[12px] font-semibold text-[#C2410C]">
                   Before · Your Friday Today
                 </span>
-                <span className="font-mono text-[12px] text-[#78716C]">4 to 8 hours wasted</span>
+                <span className="font-mono text-[12px] font-medium text-[#9A3412]">
+                  4–8 hrs manual work
+                </span>
               </div>
 
-              <div className="mt-6 space-y-3">
-                <div className="flex items-start gap-3 rounded-2xl border border-[#E2D9CB] bg-white/80 p-4">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FEF2F2] text-[#B91C1C]">
-                    <AlertIcon className="h-3.5 w-3.5" />
-                  </span>
-                  <div>
-                    <div className="text-[14px] font-semibold text-[#18181B]">
-                      47 unread clips buried in Discord #submissions
+              <div className="mt-6 space-y-3.5">
+                {/* Visual 1: Cluttered Discord Unread Strip */}
+                <div className="rounded-2xl border border-[#DFD5C5] bg-white p-3.5 shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#5865F2]/15 font-mono text-[11px] font-bold text-[#5865F2]">
+                        #
+                      </span>
+                      <span className="font-mono text-[12px] font-semibold text-[#18181B]">
+                        discord / submissions
+                      </span>
                     </div>
-                    <p className="mt-0.5 text-[13px] text-[#57534E]">
-                      Discord video links expire in 24 hours and risky brand claims slip through.
-                    </p>
+                    <span className="rounded-full bg-[#B91C1C] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                      47 unread
+                    </span>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                    <span className="rounded-md bg-[#FEF2F2] px-2 py-1 text-[#991B1B]">
+                      video_final.mp4 (link expired)
+                    </span>
+                    <span className="rounded-md bg-[#FFF4ED] px-2 py-1 text-[#9A3412]">
+                      unreviewed claim @0:14
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#E2D9CB] bg-white/80 p-4">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FEF2F2] text-[#B91C1C]">
-                    <AlertIcon className="h-3.5 w-3.5" />
-                  </span>
-                  <div>
-                    <div className="text-[14px] font-semibold text-[#18181B]">
-                      Copy-pasting view counts into broken spreadsheets
+                {/* Visual 2: Broken Payout Spreadsheet Row */}
+                <div className="rounded-2xl border border-[#DFD5C5] bg-white p-3.5 shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[12px] font-semibold text-[#18181B]">
+                      Payouts_FINAL_v9.xlsx
+                    </span>
+                    <span className="font-mono text-[10px] text-[#991B1B]">formula error</span>
+                  </div>
+                  <div className="mt-2.5 grid grid-cols-3 gap-1.5 font-mono text-[11px]">
+                    <div className="rounded-md border border-[#E6E1D6] bg-[#FAF9F5] px-2 py-1.5 text-[#57534E]">
+                      @maya.wellness
                     </div>
-                    <p className="mt-0.5 text-[13px] text-[#57534E]">
-                      One creator running 5 burner accounts gets paid twice, or fake views slip
-                      into Friday&apos;s batch.
-                    </p>
+                    <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2 py-1.5 font-semibold text-[#B91C1C]">
+                      #REF! ($850?)
+                    </div>
+                    <div className="rounded-md border border-[#FED7AA] bg-[#FFF4ED] px-2 py-1.5 text-[#C2410C]">
+                      W-9 missing
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#E2D9CB] bg-white/80 p-4">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FEF2F2] text-[#B91C1C]">
-                    <AlertIcon className="h-3.5 w-3.5" />
-                  </span>
-                  <div>
-                    <div className="text-[14px] font-semibold text-[#18181B]">
-                      Endless &ldquo;when am I getting paid?&rdquo; DMs
-                    </div>
-                    <p className="mt-0.5 text-[13px] text-[#57534E]">
-                      Creators have no visibility into approved clips, streak bonuses, or missing
-                      W-9s.
-                    </p>
+                {/* Visual 3: Creator DM Notification Pile */}
+                <div className="rounded-2xl border border-[#DFD5C5] bg-white p-3.5 shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] font-semibold text-[#18181B]">
+                      Creator DMs piling up
+                    </span>
+                    <span className="rounded-full bg-[#B91C1C] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                      19 pings
+                    </span>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-2 text-[12px]">
+                    <span className="rounded-2xl rounded-bl-sm bg-[#F5F3EE] px-3 py-1.5 text-[#18181B]">
+                      &ldquo;Hey when am I getting paid?&rdquo;
+                    </span>
+                    <span className="rounded-2xl rounded-bl-sm bg-[#F5F3EE] px-3 py-1.5 text-[#18181B]">
+                      &ldquo;Did my 3rd account count?&rdquo;
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* AFTER CARD */}
-            <div className="editorial-card rounded-3xl p-6 sm:p-8">
+            {/* RIGHT VISUAL SCENE: CALM 3-STAGE AUTOMATED PIPELINE */}
+            <div className="editorial-card flex flex-col justify-between rounded-3xl p-6 sm:p-7">
               <div className="flex items-center justify-between">
                 <span className="rounded-full bg-[#ECFDF3] px-3 py-1 text-[12px] font-semibold text-[#15803D]">
                   After · With Cadence Ops
                 </span>
                 <span className="font-mono text-[12px] font-semibold text-[#15803D]">
-                  15-minute Friday close
+                  15-min Friday close
                 </span>
               </div>
 
-              <div className="relative mt-6 space-y-3">
-                {/* Vertical connector line linking 01 -> 02 -> 03 */}
-                <div
-                  className="pointer-events-none absolute top-9 bottom-9 left-[29px] w-px border-l border-dashed border-[#C7D2FE]"
-                  aria-hidden="true"
-                />
-                <div className="relative flex items-start gap-3 rounded-2xl border border-[#BBF7D0]/80 bg-[#ECFDF3]/55 p-4">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#15803D] font-mono text-[11px] font-semibold text-white">
-                    01
-                  </span>
-                  <div>
-                    <div className="text-[14px] font-semibold text-[#18181B]">
-                      Every clip archived &amp; pre-checked before posting
+              <div className="mt-6 flex flex-col items-center">
+                {/* Node 1 */}
+                <div className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#BBF7D0] bg-[#ECFDF3]/70 px-4 py-3.5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#15803D] font-mono text-[11px] font-semibold text-white">
+                      01
+                    </span>
+                    <div>
+                      <div className="text-[13px] font-semibold text-[#18181B]">
+                        Clips Auto-Checked
+                      </div>
+                      <div className="text-[11px] text-[#166534]">Saved to R2 · 1-click fixes</div>
                     </div>
-                    <p className="mt-0.5 text-[13px] text-[#166534]">
-                      Permanent cloud storage, duplicate detection, and 1-click timestamped Discord
-                      fixes.
-                    </p>
                   </div>
+                  <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#15803D] ring-1 ring-[#BBF7D0]">
+                    412 verified
+                  </span>
                 </div>
 
-                <div className="relative flex items-start gap-3 rounded-2xl border border-[#C7D2FE]/80 bg-[#EEF2FF]/65 p-4">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3730A3] font-mono text-[11px] font-semibold text-white">
-                    02
-                  </span>
-                  <div>
-                    <div className="text-[14px] font-semibold text-[#18181B]">
-                      Fake views &amp; missing W-9s paused automatically
+                {/* Down Arrow 1 */}
+                <svg viewBox="0 0 24 24" className="my-1 h-6 w-6 text-[#3730A3]" fill="none" aria-hidden="true">
+                  <path d="M12 2v17" stroke="currentColor" strokeWidth="1.75" strokeDasharray="3 3" />
+                  <path d="M7.5 14.5 12 19.5l4.5-5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+
+                {/* Node 2 */}
+                <div className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#C7D2FE] bg-[#EEF2FF]/75 px-4 py-3.5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3730A3] font-mono text-[11px] font-semibold text-white">
+                      02
+                    </span>
+                    <div>
+                      <div className="text-[13px] font-semibold text-[#18181B]">
+                        Fraud &amp; Tax Shield
+                      </div>
+                      <div className="text-[11px] text-[#312E81]">
+                        Bot spikes &amp; W-9s auto-paused
+                      </div>
                     </div>
-                    <p className="mt-0.5 text-[13px] text-[#312E81]">
-                      Multiple burner accounts roll up into one real person with zero double-pays.
-                    </p>
                   </div>
+                  <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#B91C1C] ring-1 ring-[#FECACA]">
+                    $1,490 saved
+                  </span>
                 </div>
 
-                <div className="relative flex items-start gap-3 rounded-2xl border border-[#E6E1D6] bg-[#FAF9F5] p-4">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#18181B] font-mono text-[11px] font-semibold text-white">
-                    03
-                  </span>
-                  <div>
-                    <div className="text-[14px] font-semibold text-[#18181B]">
-                      1-click Friday payout + self-serve creator link
+                {/* Down Arrow 2 */}
+                <svg viewBox="0 0 24 24" className="my-1 h-6 w-6 text-[#15803D]" fill="none" aria-hidden="true">
+                  <path d="M12 2v17" stroke="currentColor" strokeWidth="1.75" strokeDasharray="3 3" />
+                  <path d="M7.5 14.5 12 19.5l4.5-5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+
+                {/* Node 3 */}
+                <div className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#E6E1D6] bg-[#FAF9F5] px-4 py-3.5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#18181B] font-mono text-[11px] font-semibold text-white">
+                      03
+                    </span>
+                    <div>
+                      <div className="text-[13px] font-semibold text-[#18181B]">
+                        1-Click Friday Pay
+                      </div>
+                      <div className="text-[11px] text-[#57534E]">
+                        Dots / Wise + live creator portal
+                      </div>
                     </div>
-                    <p className="mt-0.5 text-[13px] text-[#57534E]">
-                      You confirm one clean Dots or Wise batch; every creator sees their own Friday
-                      earnings card.
-                    </p>
                   </div>
+                  <span className="rounded-full bg-[#ECFDF3] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#15803D]">
+                    $13,330 paid ✓
+                  </span>
                 </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-center gap-4 border-t border-[#ECE8DF] pt-4 text-[12px] font-medium text-[#57534E]">
+                <span className="inline-flex items-center gap-1.5 text-[#18181B]">
+                  <CheckIcon className="h-3.5 w-3.5 text-[#15803D]" />
+                  <span>0 spreadsheets</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[#18181B]">
+                  <CheckIcon className="h-3.5 w-3.5 text-[#15803D]" />
+                  <span>0 double-pays</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[#18181B]">
+                  <CheckIcon className="h-3.5 w-3.5 text-[#15803D]" />
+                  <span>0 payout DMs</span>
+                </span>
               </div>
             </div>
           </div>
