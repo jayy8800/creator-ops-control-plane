@@ -105,6 +105,17 @@
   }
 }
 
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.flow-line {
+  stroke-dasharray: 5 9;
+  animation: flowDash 1.8s linear infinite;
+}
+
 .modal-enter {
   animation: modalEnter 200ms var(--ease-out);
   transform-origin: center;
@@ -113,7 +124,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .press-btn,
-  .modal-enter {
+  .modal-enter,
+  .flow-line {
     animation: none !important;
     transition: none !important;
   }

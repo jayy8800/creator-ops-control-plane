@@ -185,8 +185,13 @@ export default function LandingPage() {
                 </span>
               </div>
 
-              <div className="mt-6 space-y-3">
-                <div className="flex items-start gap-3 rounded-2xl border border-[#BBF7D0]/80 bg-[#ECFDF3]/55 p-4">
+              <div className="relative mt-6 space-y-3">
+                {/* Vertical connector line linking 01 -> 02 -> 03 */}
+                <div
+                  className="pointer-events-none absolute top-9 bottom-9 left-[29px] w-px border-l border-dashed border-[#C7D2FE]"
+                  aria-hidden="true"
+                />
+                <div className="relative flex items-start gap-3 rounded-2xl border border-[#BBF7D0]/80 bg-[#ECFDF3]/55 p-4">
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#15803D] font-mono text-[11px] font-semibold text-white">
                     01
                   </span>
@@ -201,7 +206,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#C7D2FE]/80 bg-[#EEF2FF]/65 p-4">
+                <div className="relative flex items-start gap-3 rounded-2xl border border-[#C7D2FE]/80 bg-[#EEF2FF]/65 p-4">
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3730A3] font-mono text-[11px] font-semibold text-white">
                     02
                   </span>
@@ -215,7 +220,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#E6E1D6] bg-[#FAF9F5] p-4">
+                <div className="relative flex items-start gap-3 rounded-2xl border border-[#E6E1D6] bg-[#FAF9F5] p-4">
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#18181B] font-mono text-[11px] font-semibold text-white">
                     03
                   </span>
@@ -235,15 +240,16 @@ export default function LandingPage() {
         </section>
 
         {/* ============================================================ */}
-        {/* BAND 3: 3 ALTERNATING VISUAL CHAPTERS (ONE IDEA PER ROW)     */}
+        {/* BAND 3: 3 ALTERNATING VISUAL CHAPTERS + WORKFLOW CONNECTORS  */}
         {/* ============================================================ */}
         <section id="chapters" className="border-t border-[#E6E1D6] bg-white py-20">
-          <div className="mx-auto max-w-[1160px] space-y-24 px-4 sm:px-6">
+          <div className="mx-auto max-w-[1160px] px-4 sm:px-6">
             {/* Chapter 1: Text Left, Visual Right */}
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-5">
-                <span className="inline-block rounded-full bg-[#FFF4ED] px-3 py-1 text-[12px] font-semibold text-[#C2410C]">
-                  Daily Morning QA
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF4ED] px-3 py-1 text-[12px] font-semibold text-[#C2410C]">
+                  <span className="font-mono text-[10px]">01</span>
+                  <span>Daily Morning QA</span>
                 </span>
                 <h2 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#18181B]">
                   Review 40 draft clips in minutes, not hours.
@@ -313,6 +319,44 @@ export default function LandingPage() {
               </div>
             </div>
 
+            {/* Curved Workflow Arrow Connector: Chapter 1 -> Chapter 2 */}
+            <div className="my-6 flex flex-col items-center justify-center" aria-hidden="true">
+              <svg viewBox="0 0 640 74" className="hidden h-[74px] w-[640px] lg:block" fill="none">
+                <path
+                  d="M470 4 C470 42, 170 32, 170 66"
+                  stroke="#D6CFC2"
+                  strokeWidth="1.75"
+                />
+                <path
+                  d="M470 4 C470 42, 170 32, 170 66"
+                  stroke="#3730A3"
+                  strokeWidth="1.75"
+                  className="flow-line"
+                />
+                <path
+                  d="M164 59 L170 68 L176 59"
+                  stroke="#3730A3"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <rect x="204" y="23" width="232" height="24" rx="12" fill="#F5F3EE" stroke="#E6E1D6" />
+                <text
+                  x="320"
+                  y="39"
+                  textAnchor="middle"
+                  fill="#57534E"
+                  fontSize="11"
+                  fontFamily="var(--font-mono)"
+                >
+                  Approved clips sync to ledger
+                </text>
+              </svg>
+              <div className="flex items-center gap-2 rounded-full border border-[#E6E1D6] bg-[#F5F3EE] px-3 py-1 font-mono text-[11px] text-[#57534E] lg:hidden">
+                <span>↓ Approved clips sync to Friday ledger</span>
+              </div>
+            </div>
+
             {/* Chapter 2: Visual Left, Text Right */}
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="order-2 lg:order-1 lg:col-span-7">
@@ -357,8 +401,9 @@ export default function LandingPage() {
               </div>
 
               <div className="order-1 lg:order-2 lg:col-span-5">
-                <span className="inline-block rounded-full bg-[#ECFDF3] px-3 py-1 text-[12px] font-semibold text-[#15803D]">
-                  Friday Payout Close
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#ECFDF3] px-3 py-1 text-[12px] font-semibold text-[#15803D]">
+                  <span className="font-mono text-[10px]">02</span>
+                  <span>Friday Payout Close</span>
                 </span>
                 <h2 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#18181B]">
                   Every dollar verified before it leaves your bank.
@@ -380,11 +425,50 @@ export default function LandingPage() {
               </div>
             </div>
 
+            {/* Curved Workflow Arrow Connector: Chapter 2 -> Chapter 3 */}
+            <div className="my-6 flex flex-col items-center justify-center" aria-hidden="true">
+              <svg viewBox="0 0 640 74" className="hidden h-[74px] w-[640px] lg:block" fill="none">
+                <path
+                  d="M170 4 C170 42, 470 32, 470 66"
+                  stroke="#D6CFC2"
+                  strokeWidth="1.75"
+                />
+                <path
+                  d="M170 4 C170 42, 470 32, 470 66"
+                  stroke="#15803D"
+                  strokeWidth="1.75"
+                  className="flow-line"
+                />
+                <path
+                  d="M464 59 L470 68 L476 59"
+                  stroke="#15803D"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <rect x="196" y="23" width="248" height="24" rx="12" fill="#F5F3EE" stroke="#E6E1D6" />
+                <text
+                  x="320"
+                  y="39"
+                  textAnchor="middle"
+                  fill="#57534E"
+                  fontSize="11"
+                  fontFamily="var(--font-mono)"
+                >
+                  Verified payouts update margins
+                </text>
+              </svg>
+              <div className="flex items-center gap-2 rounded-full border border-[#E6E1D6] bg-[#F5F3EE] px-3 py-1 font-mono text-[11px] text-[#57534E] lg:hidden">
+                <span>↓ Verified payouts update client margins</span>
+              </div>
+            </div>
+
             {/* Chapter 3: Text Left, Visual Right */}
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-5">
-                <span className="inline-block rounded-full bg-[#EEF2FF] px-3 py-1 text-[12px] font-semibold text-[#3730A3]">
-                  Monday Client Margin
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#EEF2FF] px-3 py-1 text-[12px] font-semibold text-[#3730A3]">
+                  <span className="font-mono text-[10px]">03</span>
+                  <span>Monday Client Margin</span>
                 </span>
                 <h2 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#18181B]">
                   Know which clients make money and which accounts are shadowbanned.
@@ -444,10 +528,10 @@ export default function LandingPage() {
         </section>
 
         {/* ============================================================ */}
-        {/* BAND 4: VISUAL STACK DIAGRAM (DEEP ROYAL INDIGO BAND)        */}
+        {/* BAND 4: CONNECTED WORKFLOW ARCHITECTURE (CURVED SVG ARROWS)  */}
         {/* ============================================================ */}
         <section id="stack" className="mx-auto max-w-[1160px] px-4 py-16 sm:px-6">
-          <div className="rounded-3xl bg-[#1E1B4B] px-6 py-12 text-[#F5F3EE] shadow-xl shadow-[#1E1B4B]/15 sm:px-12 sm:py-14">
+          <div className="rounded-3xl bg-[#1E1B4B] px-6 py-12 text-[#F5F3EE] shadow-xl shadow-[#1E1B4B]/15 sm:px-10 sm:py-14">
             <div className="mx-auto max-w-[640px] text-center">
               <h2 className="text-[28px] font-semibold leading-[1.12] tracking-[-0.025em] text-white sm:text-[38px]">
                 Keep the tools your team{" "}
@@ -456,15 +540,15 @@ export default function LandingPage() {
                 </span>
               </h2>
               <p className="mt-3 text-[15px] leading-[1.6] text-[#C7D2FE]/85">
-                Zero migration. Zero retraining for your 50+ creators. Your Ops Lead connects
-                everything inside one clean Settings screen.
+                Zero migration. Zero retraining for your 50+ creators. Four live hooks flow into
+                Cadence Ops and power both your team&apos;s workspace and every creator&apos;s payout link.
               </p>
             </div>
 
-            {/* Clean Visual 3-Column Flow Diagram */}
-            <div className="mt-10 grid grid-cols-1 items-center gap-4 lg:grid-cols-11">
-              {/* Inputs */}
-              <div className="space-y-2.5 lg:col-span-4">
+            {/* Connected Workflow Diagram with Real Curved SVG Arrows */}
+            <div className="mt-10 grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_84px_210px_84px_minmax(0,1fr)] lg:gap-0">
+              {/* Left Inputs (4 Existing Tools) */}
+              <div className="space-y-3">
                 {[
                   { name: "Discord #submissions", sub: "Draft clips & 1-click fixes" },
                   { name: "Airtable or Notion", sub: "Briefs & creator roster" },
@@ -473,35 +557,70 @@ export default function LandingPage() {
                 ].map((tool) => (
                   <div
                     key={tool.name}
-                    className="flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3"
+                    className="flex h-[68px] items-center justify-between rounded-xl border border-white/14 bg-white/[0.06] px-4"
                   >
                     <div>
                       <div className="text-[13px] font-semibold text-white">{tool.name}</div>
                       <div className="text-[11px] text-[#C7D2FE]/75">{tool.sub}</div>
                     </div>
-                    <span className="h-2 w-2 rounded-full bg-[#86EFAC]" />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#86EFAC] ring-4 ring-[#86EFAC]/20" />
                   </div>
                 ))}
               </div>
 
+              {/* Left Curved SVG Connector Arrows (4 Tools -> Center Hub) */}
+              <div className="hidden h-[308px] items-center justify-center lg:flex" aria-hidden="true">
+                <svg viewBox="0 0 84 308" className="h-[308px] w-[84px]" fill="none">
+                  {/* Static subtle guide curves */}
+                  <path d="M0 34 C42 34, 42 142, 78 142" stroke="rgba(199,210,254,0.28)" strokeWidth="1.75" />
+                  <path d="M0 114 C42 114, 42 150, 78 150" stroke="rgba(199,210,254,0.28)" strokeWidth="1.75" />
+                  <path d="M0 194 C42 194, 42 158, 78 158" stroke="rgba(199,210,254,0.28)" strokeWidth="1.75" />
+                  <path d="M0 274 C42 274, 42 166, 78 166" stroke="rgba(199,210,254,0.28)" strokeWidth="1.75" />
+
+                  {/* Animated signal flow */}
+                  <path d="M0 34 C42 34, 42 142, 78 142" stroke="#86EFAC" strokeWidth="1.75" className="flow-line" />
+                  <path d="M0 114 C42 114, 42 150, 78 150" stroke="#C7D2FE" strokeWidth="1.75" className="flow-line" />
+                  <path d="M0 194 C42 194, 42 158, 78 158" stroke="#FDBA74" strokeWidth="1.75" className="flow-line" />
+                  <path d="M0 274 C42 274, 42 166, 78 166" stroke="#86EFAC" strokeWidth="1.75" className="flow-line" />
+
+                  {/* Clean arrowheads pointing into Cadence Ops */}
+                  <path d="M72 137 L79 142 L72 147" stroke="#C7D2FE" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M72 161 L79 166 L72 171" stroke="#86EFAC" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+
               {/* Center Hub */}
-              <div className="flex flex-col items-center justify-center py-2 lg:col-span-3">
-                <div className="w-full rounded-2xl border border-[#818CF8]/40 bg-[#312E81] p-5 text-center shadow-lg">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white font-serif text-[20px] italic text-[#1E1B4B]">
+              <div className="flex flex-col items-center justify-center">
+                <div className="w-full rounded-2xl border border-[#818CF8]/50 bg-[#312E81] p-5 text-center shadow-lg shadow-black/25">
+                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white font-serif text-[22px] italic text-[#1E1B4B] shadow-xs">
                     C
                   </div>
                   <div className="mt-3 text-[15px] font-semibold text-white">Cadence Ops</div>
-                  <div className="mt-1 text-[12px] text-[#C7D2FE]">
-                    Your dedicated agency ledger &amp; QA engine
+                  <div className="mt-1 text-[12px] leading-[1.45] text-[#C7D2FE]">
+                    QA gate, fraud audit &amp; idempotent ledger
                   </div>
                 </div>
               </div>
 
-              {/* Two Clean Outputs */}
-              <div className="space-y-3 lg:col-span-4">
+              {/* Right Curved SVG Connector Arrows (Center Hub -> 2 Outputs) */}
+              <div className="hidden h-[240px] items-center justify-center lg:flex" aria-hidden="true">
+                <svg viewBox="0 0 84 240" className="h-[240px] w-[84px]" fill="none">
+                  <path d="M4 112 C42 112, 42 54, 78 54" stroke="rgba(199,210,254,0.32)" strokeWidth="1.75" />
+                  <path d="M4 128 C42 128, 42 186, 78 186" stroke="rgba(134,239,172,0.32)" strokeWidth="1.75" />
+
+                  <path d="M4 112 C42 112, 42 54, 78 54" stroke="#C7D2FE" strokeWidth="2" className="flow-line" />
+                  <path d="M4 128 C42 128, 42 186, 78 186" stroke="#86EFAC" strokeWidth="2" className="flow-line" />
+
+                  <path d="M72 49 L79 54 L72 59" stroke="#C7D2FE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M72 181 L79 186 L72 191" stroke="#86EFAC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+
+              {/* Right Outputs */}
+              <div className="space-y-4">
                 <Link
                   href="/app"
-                  className="block rounded-2xl border border-white/15 bg-white p-4 text-[#18181B] transition-transform hover:-translate-y-0.5"
+                  className="block rounded-2xl border border-white/15 bg-white p-4 text-[#18181B] shadow-md transition-transform hover:-translate-y-0.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#3730A3]">
@@ -517,7 +636,7 @@ export default function LandingPage() {
 
                 <Link
                   href="/portal"
-                  className="block rounded-2xl border border-white/15 bg-[#FAF9F5] p-4 text-[#18181B] transition-transform hover:-translate-y-0.5"
+                  className="block rounded-2xl border border-white/15 bg-[#FAF9F5] p-4 text-[#18181B] shadow-md transition-transform hover:-translate-y-0.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D]">
