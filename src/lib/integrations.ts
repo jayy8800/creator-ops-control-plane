@@ -190,13 +190,23 @@ export async function logSubmissionToAirtable(
     const bodyText = await res.text().catch(() => "");
 
     if (!res.ok) {
+      let detail = "";
+      try {
+        const errJson = JSON.parse(bodyText) as { error?: { type?: string; message?: string } | string };
+        if (typeof errJson.error === "string") detail = ` (${errJson.error})`;
+        else if (errJson.error?.type || errJson.error?.message) {
+          detail = ` (${[errJson.error.type, errJson.error.message].filter(Boolean).join(": ")})`;
+        }
+      } catch {
+        if (bodyText) detail = ` (${bodyText.slice(0, 120)})`;
+      }
       return {
         ok: false,
         mode: "live",
         httpStatus: res.status,
         latencyMs,
         deliveredAt,
-        summary: `Airtable ${isPatch ? "update" : "create"} failed for ${payload.clipTitle} (HTTP ${res.status}).`,
+        summary: `Airtable ${isPatch ? "update" : "create"} failed for ${payload.clipTitle} [HTTP ${res.status}]${detail}`,
         responseBody: bodyText.slice(0, 500),
       };
     }

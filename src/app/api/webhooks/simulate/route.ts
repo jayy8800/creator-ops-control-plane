@@ -47,6 +47,8 @@ export async function POST(req: Request) {
           nowIso,
         ]).slice(0, 16);
 
+        const baseEventType = existing.event_type.replace(/(\.retry)+$/, "");
+
         if (existing.provider === "discord") {
           const discordPayload = {
             channelName: String(storedPayload.channelName || "#submissions"),
@@ -59,7 +61,7 @@ export async function POST(req: Request) {
           const delivery = await insertWebhookDeliveryLog({
             submissionId: existing.submission_id,
             provider: "discord",
-            eventType: `${existing.event_type}.retry`,
+            eventType: `${baseEventType}.retry`,
             idempotencyKey: retryKey,
             httpStatus: res.httpStatus,
             status: res.ok ? "replayed" : "failed",
@@ -107,7 +109,7 @@ export async function POST(req: Request) {
           const delivery = await insertWebhookDeliveryLog({
             submissionId: existing.submission_id,
             provider: "airtable",
-            eventType: `${existing.event_type}.retry`,
+            eventType: `${baseEventType}.retry`,
             idempotencyKey: retryKey,
             httpStatus: res.httpStatus,
             status: res.ok ? "replayed" : "failed",

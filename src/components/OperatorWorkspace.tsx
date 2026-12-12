@@ -401,7 +401,7 @@ export default function OperatorWorkspace({
       if (data.delivery) {
         setWebhookLogs((prev) => {
           const updated =
-            action === "replay" && originalId && res.ok
+            action === "replay" && originalId && res.ok && data.ok
               ? prev.map((w) =>
                   w.id === originalId
                     ? { ...w, status: "replayed" as const, nextRetryLabel: undefined }
