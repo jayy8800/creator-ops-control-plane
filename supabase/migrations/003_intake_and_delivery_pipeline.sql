@@ -55,3 +55,7 @@ create index if not exists idx_webhook_deliveries_created_at
 create index if not exists idx_webhook_deliveries_submission
   on public.webhook_deliveries (submission_id)
   where submission_id is not null;
+
+-- 3. Explicit least-privilege grants for server-side service_role (no DELETE; anon remains revoked)
+grant usage on schema public to service_role;
+grant select, insert, update on public.video_submissions, public.webhook_deliveries to service_role;
