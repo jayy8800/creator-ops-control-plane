@@ -30,11 +30,24 @@ export function getAirtableConfig(): {
   baseId: string;
   tableName: string;
 } | null {
-  const apiKey = (process.env.AIRTABLE_API_KEY ?? process.env.AIRTABLE_TOKEN ?? "").trim();
-  const baseId = (process.env.AIRTABLE_BASE_ID ?? "").trim();
-  const tableName = (process.env.AIRTABLE_TABLE_NAME ?? "Submissions").trim() || "Submissions";
-  if (!apiKey || !baseId) return null;
-  return { apiKey, baseId, tableName };
+  const rawKey = (process.env.AIRTABLE_API_KEY ?? process.env.AIRTABLE_TOKEN ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
+  const rawBase = (process.env.AIRTABLE_BASE_ID ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/^https?:\/\/airtable\.com\//i, "")
+    .split("/")[0]
+    .split("?")[0]
+    .trim();
+  const tableName =
+    (process.env.AIRTABLE_TABLE_NAME ?? "Submissions")
+      .trim()
+      .replace(/^["']|["']$/g, "") || "Submissions";
+  if (!rawKey || !rawBase) return null;
+  return { apiKey: rawKey, baseId: rawBase, tableName };
 }
 
 /**
