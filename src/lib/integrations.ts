@@ -214,19 +214,21 @@ export async function logSubmissionToAirtable(
         if (bodyText) detail = ` (${bodyText.slice(0, 120)})`;
       }
 
-      // Safe non-secret diagnostic on 403/404: ask Airtable whoami what scopes this token actually has
+      // Safe non-secret diagnostic on 403/404
       let diag = "";
       if (res.status === 403 || res.status === 404) {
         try {
-          const whoRes = await fetchImpl("https://api.airtable.com/v0/meta/whoami", {
-            headers: { Authorization: `Bearer ${config.apiKey}` },
-          });
-          const whoJson = (await whoRes.json().catch(() => ({}))) as { scopes?: string[] };
-          const scopesStr = Array.isArray(whoJson.scopes) ? whoJson.scopes.join(",") : `whoami_${whoRes.status}`;
-          const baseCheck = /^app[A-Za-z0-9]{14}$/.test(config.baseId)
-            ? `baseValid(17ch)`
-            : `baseInvalid(len=${config.baseId.length},startsApp=${config.baseId.startsWith("app")})`;
-          diag = ` [diag: ${baseCheck}, table="${config.tableName}", scopes="${scopesStr}"]`;
+          const [whoRes, readRes] = await Promise.all([
+            fetchImpl("https://api.airtable.com/v0/meta/whoami", {
+              headers: { Authorization: `Bearer ${config.apiKey}` },
+            }),
+            fetchImpl(`https://api.airtable.com/v0/${config.baseId}/${encodedTable}?maxRecords=1`, {
+              headers: { Authorization: `Bearer ${config.apiKey}` },
+            }),
+          ]);
+          const whoJson = (await whoRes.json().catch(() => ({}))) as { id?: string; scopes?: string[] };
+          const readErr = readRes.ok ? "ok" : (await readRes.text().catch(() => "")).slice(0, 80);
+          diag = ` [diag: baseId="${config.baseId}", table="${config.tableName}", whoami=${whoRes.status}(${whoJson.id ?? "no-id"}), readGet=${readRes.status}(${readErr})]`;
         } catch {
           // ignore diagnostic fetch errors
         }
