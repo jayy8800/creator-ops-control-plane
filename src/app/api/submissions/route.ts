@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fetchLiveSubmissions, insertLiveSubmission } from "@/lib/submissions-store";
-import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
+import { getIntegrationEnvStatus, getSupabaseKeyRole } from "@/lib/supabase-admin";
 
 const CreateSubmissionSchema = z.object({
   creatorHandle: z.string().trim().min(2).max(80),
@@ -23,6 +23,7 @@ export async function GET() {
   return NextResponse.json({
     ok: !error,
     supabaseConfigured: env.supabaseConfigured,
+    keyRole: getSupabaseKeyRole(),
     connected,
     count: clips.length,
     submissions: clips,

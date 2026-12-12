@@ -21,6 +21,25 @@ export function getSupabaseServiceRoleKey(): string | null {
   return key.length > 20 ? key : null;
 }
 
+export function getSupabaseKeyRole(): "service_role" | "anon" | "sb_secret" | "unknown" {
+  const key = getSupabaseServiceRoleKey();
+  if (!key) return "unknown";
+  if (key.startsWith("sb_secret_")) return "sb_secret";
+  const parts = key.split(".");
+  if (parts.length === 3) {
+    try {
+      const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as {
+        role?: string;
+      };
+      if (payload.role === "service_role") return "service_role";
+      if (payload.role === "anon") return "anon";
+    } catch {
+      return "unknown";
+    }
+  }
+  return "unknown";
+}
+
 export function getIntegrationEnvStatus(): IntegrationEnvStatus {
   const supabaseConfigured = Boolean(getSupabaseUrl() && getSupabaseServiceRoleKey());
   const discordUrl = (process.env.DISCORD_WEBHOOK_URL ?? "").trim();
