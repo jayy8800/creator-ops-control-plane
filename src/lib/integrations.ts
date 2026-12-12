@@ -213,13 +213,32 @@ export async function logSubmissionToAirtable(
       } catch {
         if (bodyText) detail = ` (${bodyText.slice(0, 120)})`;
       }
+
+      // Safe non-secret diagnostic on 403/404: ask Airtable whoami what scopes this token actually has
+      let diag = "";
+      if (res.status === 403 || res.status === 404) {
+        try {
+          const whoRes = await fetchImpl("https://api.airtable.com/v0/meta/whoami", {
+            headers: { Authorization: `Bearer ${config.apiKey}` },
+          });
+          const whoJson = (await whoRes.json().catch(() => ({}))) as { scopes?: string[] };
+          const scopesStr = Array.isArray(whoJson.scopes) ? whoJson.scopes.join(",") : `whoami_${whoRes.status}`;
+          const baseCheck = /^app[A-Za-z0-9]{14}$/.test(config.baseId)
+            ? `baseValid(17ch)`
+            : `baseInvalid(len=${config.baseId.length},startsApp=${config.baseId.startsWith("app")})`;
+          diag = ` [diag: ${baseCheck}, table="${config.tableName}", scopes="${scopesStr}"]`;
+        } catch {
+          // ignore diagnostic fetch errors
+        }
+      }
+
       return {
         ok: false,
         mode: "live",
         httpStatus: res.status,
         latencyMs,
         deliveredAt,
-        summary: `Airtable ${isPatch ? "update" : "create"} failed for ${payload.clipTitle} [HTTP ${res.status}]${detail}`,
+        summary: `Airtable ${isPatch ? "update" : "create"} failed for ${payload.clipTitle} [HTTP ${res.status}]${detail}${diag}`,
         responseBody: bodyText.slice(0, 500),
       };
     }
