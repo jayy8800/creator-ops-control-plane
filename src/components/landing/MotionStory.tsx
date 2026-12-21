@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Files, Fingerprint, LockKeyhole } from "lucide-react";
+import { Files, FileVideo, Fingerprint, LockKeyhole } from "lucide-react";
 import { hook, portal, renamed, status } from "./samplePayouts";
 import { hookHash } from "./clipHashes";
-import ClipLoop from "./ClipLoop";
 import { storyStops } from "./motion";
 import { DemoExports, DemoLedger, type Review } from "./DemoLedger";
 import { ReviewControls } from "./ProofStage";
@@ -22,7 +21,7 @@ function Uploads() {
     <div className={s.pile}>
       {[hook.file, renamed].map(name => (
         <div className={s.upload} key={name}>
-          <ClipLoop clip={name === hook.file ? "hook" : "renamed"} />
+          <FileVideo size={28} aria-hidden />
           <strong>{name}</strong>
           <code>{hookHash}</code>
         </div>
@@ -36,7 +35,6 @@ function ReviewClip() {
   const [decision, setDecision] = useState<Review>(status.review);
   return (
     <div className={s.review}>
-      <ClipLoop clip="packing" />
       <ReviewControls compact value={decision} onChange={setDecision} />
     </div>
   );
