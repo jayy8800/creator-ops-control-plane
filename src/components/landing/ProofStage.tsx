@@ -1,25 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BarChart3, Building2, Check, CircleCheck, Fingerprint, Maximize, Minimize,
-  Pause, Play, SquarePlay, Undo2, Users, Video, Wallet } from "lucide-react";
+import Image from "next/image";
+import { BarChart3, Building2, Check, CircleCheck, FileCheck2, Maximize, Minimize,
+  Pause, Play, ShieldCheck, SquarePlay, Undo2, Users, Video, Wallet } from "lucide-react";
 import IntegrationMark from "../IntegrationMark";
-import { campaign, hook, packing, portal, status } from "./samplePayouts";
+import { campaign, creator, hook, packing, portal, status } from "./samplePayouts";
 import { DemoLedger, type Review } from "./DemoLedger";
 import { Clients, Posts, Roster } from "./PreviewRows";
 import { usePlayback } from "./Reveal";
 import s from "./ProofStage.module.css";
 
 const sections = [
-  ["Daily QA", SquarePlay], ["Roster", Users], ["Posts & Views", BarChart3],
-  ["Clients", Building2], ["Payouts", Wallet],
+  ["Daily QA", SquarePlay, "2"],
+  ["Roster", Users, "3"],
+  ["Posts & Views", BarChart3, null],
+  ["Clients", Building2, "1"],
+  ["Payouts", Wallet, null],
 ] as const;
 type Tab = typeof sections[number][0];
 
 const timecode = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 
 export function Player({ compact = false }: { compact?: boolean }) {
-  const src = compact ? "/demo/clips/packing" : "/demo/sample";
+  const src = "/demo/clips/packing";
   const paused = usePlayback();
   const ref = useRef<HTMLVideoElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -56,7 +60,7 @@ export function Player({ compact = false }: { compact?: boolean }) {
   return (
     <div className={s.player} ref={frame} data-compact={compact}>
       <div className={s.frame}>
-        <video ref={ref} poster={src + ".jpg"} aria-label={compact ? packing.title : hook.title}
+        <video ref={ref} poster={src + ".jpg"} aria-label={packing.title}
           src={src + ".mp4"} muted playsInline loop preload="metadata" onClick={toggle}
           onError={() => setFailed(true)}
           onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
@@ -81,6 +85,31 @@ export function Player({ compact = false }: { compact?: boolean }) {
             </button>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function ClipPreviewCard() {
+  return (
+    <div className={s.clipCard}>
+      <div className={s.clipMedia}>
+        <Image
+          src="/images/creator-clip-sofia.jpg"
+          alt="Creator reviewing product hook clip in natural daylight"
+          fill
+          sizes="(max-width: 767px) 100vw, 440px"
+          className={s.clipImage}
+          priority
+        />
+        <span className={s.clipTag}>9:16 Draft · 0:18</span>
+      </div>
+      <div className={s.clipMeta}>
+        <div>
+          <b>{hook.file}</b>
+          <span>Uploaded 12m ago · No duplicate match</span>
+        </div>
+        <span className={s.badgeSuccess}><CircleCheck size={14} aria-hidden />Original</span>
       </div>
     </div>
   );
@@ -115,15 +144,15 @@ export function ReviewControls({ compact = false }: { compact?: boolean }) {
         <p className={s.title}>{clip.title}</p>
         <p>{clip.handle} · {campaign}</p>
       </div>
-      {!compact && <div className={s.proof}>
-        <span><CircleCheck size={16} /> {hook.file} · 9:16 · Original upload</span>
-        <span><Fingerprint size={16} /> Verified file fingerprint</span>
+      {!compact && <div className={s.badges}>
+        <span className={s.badgeSuccess}><ShieldCheck size={14} aria-hidden />Original upload</span>
+        <span className={s.badgeSuccess}><FileCheck2 size={14} aria-hidden />W-9 Verified</span>
       </div>}
       <div className={s.decisions}>
         {pending ? <>
-          <button onClick={() => decide(status.approved)}><Check size={16} />Approve</button>
-          <button onClick={() => decide(status.held)}>Hold</button>
-        </> : <button onClick={() => decide(status.review)}><Undo2 size={15} />{remaining ? "Undo · " + remaining + "s" : "Review again"}</button>}
+          <button type="button" className={s.approveBtn} onClick={() => decide(status.approved)}><Check size={16} aria-hidden />Approve</button>
+          <button type="button" className={s.holdBtn} onClick={() => decide(status.held)}>Hold</button>
+        </> : <button type="button" className={s.holdBtn} onClick={() => decide(status.review)}><Undo2 size={15} aria-hidden />{remaining ? "Undo · " + remaining + "s" : "Review again"}</button>}
       </div>
       {!compact && <div className={s.heading}>
         <span>Payout</span>
@@ -146,28 +175,59 @@ export default function ProofStage() {
   return (
     <div className={s.window} role="region" aria-label="Interactive workspace preview">
       <div className={s.rail}>
-        <div className={s.agency}><Video size={18} aria-hidden />Sample Agency <span>Sample data</span></div>
+        <div className={s.agency}>
+          <span className={s.agencyIcon}><Video size={15} aria-hidden /></span>
+          <div>
+            <b>Sample Agency</b>
+            <span>Sample data</span>
+          </div>
+        </div>
         <nav aria-label="Sample workspace">
-          {sections.map(([name, Icon]) => (
-            <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
-              <Icon size={16} aria-hidden />{name}
+          {sections.map(([name, Icon, count]) => (
+            <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
+              <Icon size={16} aria-hidden />
+              <span>{name}</span>
+              {count && <em className={s.count}>{count}</em>}
             </button>
           ))}
         </nav>
       </div>
-      <div className={s.qa} hidden={tab !== "Daily QA"}>
-        {tab === "Daily QA" && <Player />}
-        <ReviewControls />
-      </div>
-      {tab !== "Daily QA" && (
-        <div className={s.panel}>
-          <p className={s.title}>{tab === "Payouts" ? "Payout Close" : tab}</p>
-          {tab === "Roster" && <Roster />}
-          {tab === "Posts & Views" && <Posts />}
-          {tab === "Clients" && <Clients />}
-          {tab === "Payouts" && <DemoLedger />}
+      <div className={s.mainPane}>
+        <div className={s.topBar}>
+          <div className={s.topBarLeft}>
+            <b>{tab === "Payouts" ? "Payout Close" : tab}</b>
+            {tab === "Daily QA" && <span className={s.badgeWarning}>Needs review (2)</span>}
+          </div>
+          <div className={s.topBarChips}>
+            <span className={s.badgeSuccess}>$1,240 Ready</span>
+            <span className={s.badgeWarning}>$220 W-9 Hold</span>
+          </div>
         </div>
-      )}
+        <div className={s.qa} hidden={tab !== "Daily QA"}>
+          <ClipPreviewCard />
+          <ReviewControls />
+        </div>
+        {tab === "Daily QA" && (
+          <div className={s.payoutStrip} aria-label="Payout close summary">
+            <div className={s.payoutRow}>
+              <span><b>{creator.kai}</b> · Wise CSV</span>
+              <span className={s.badgeSuccess}>$1,240 Ready</span>
+            </div>
+            <div className={s.payoutRow}>
+              <span><b>{creator.maya}</b> · Missing tax form</span>
+              <span className={s.badgeWarning}>$220 W-9 Hold</span>
+            </div>
+          </div>
+        )}
+        {tab !== "Daily QA" && (
+          <div className={s.panel}>
+            {tab === "Roster" && <Roster />}
+            {tab === "Posts & Views" && <Posts />}
+            {tab === "Clients" && <Clients />}
+            {tab === "Payouts" && <DemoLedger />}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

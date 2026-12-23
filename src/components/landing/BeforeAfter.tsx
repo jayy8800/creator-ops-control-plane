@@ -9,14 +9,14 @@ import s from "./BeforeAfter.module.css";
 type Decision = { current: Review; previous?: Review };
 
 const comparison = [
-  ["Intake & handles", "Google Forms and DM screenshots miss backup accounts",
-    "One onboarding link saves all TikTok, Instagram, and YouTube handles to the Roster"],
+  ["Intake & handles", "Google Forms and DM screenshots scatter creator profiles and tax forms",
+    "One onboarding link captures each creator's profile, primary handle, and tax status, with extra handles linked on Creator Detail"],
   ["Duplicate clips", "Renamed re-uploads slip into shared Drive folders",
-    "File fingerprints block duplicate clips at intake before review"],
-  ["Live views", "Broken spreadsheets spark disputes over view counts",
-    "Scheduled and manual view syncs log counts and flag 0 to 200 view stalls"],
+    "File fingerprints flag duplicate uploads at intake before review"],
+  ["Posts & views", "Broken spreadsheets spark disputes over post links and counts",
+    "Log approved post URLs in one table, flag missing or stalled links, and connect view sync when ready"],
   ["Payout day", "Hand-checking tax forms and CSV totals under deadline pressure",
-    "Lock views once, hold missing W-9 or W-8BEN rows, and export one Wise or Dots CSV"],
+    "Hold missing W-9 or W-8BEN rows automatically and export one clean Wise or Dots CSV"],
 ] as const;
 
 export default function BeforeAfter({ className }: { className: string }) {
@@ -71,22 +71,22 @@ export default function BeforeAfter({ className }: { className: string }) {
                 {missing && review.current === status.approved ? "Tax form needed" : review.current}
               </span></p>
               <div className={s.actions}>
-                <button type="button" disabled={review.current === status.approved}
+                <button type="button" className={s.approveAction} disabled={review.current === status.approved}
                   onClick={() => decide(index, status.approved)}>Approve</button>
                 <button type="button" disabled={review.current === status.held}
                   onClick={() => decide(index, status.held)}>Hold</button>
                 <button type="button" disabled={!review.previous} onClick={() => decide(index, "Undo")}>
-                  <Undo2 size={14} aria-hidden />Undo
+                  <Undo2 size={15} aria-hidden />Undo
                 </button>
               </div>
             </div>
           ))}
-          <button type="button" className={s.gate} role="switch" aria-checked={verified} onClick={() => setVerified(!verified)}>
-            <span>{creator.devon}<small>W-9 / W-8BEN verified</small></span>
+          <button type="button" role="switch" aria-checked={verified} className={s.gate} onClick={() => setVerified(!verified)}>
+            <span>Devon&apos;s W-9 verified<small>{verified ? "Cleared for Wise CSV" : "Held until tax form is verified"}</small></span>
           </button>
+          <p className={s.note}>Held rows stay out of the Wise or Dots CSV until your agency verifies the form.</p>
         </div>
       </div>
-      <p className={s.note}>Cadence Ops builds and exports the payout file. Your agency sends the money through Wise or Dots.</p>
     </section>
   );
 }

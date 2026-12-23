@@ -5,19 +5,19 @@ import s from "./Faq.module.css";
 export const questions = [
   {
     question: "Can I track multiple handles for one creator?",
-    answer: "Yes. Keep a creator’s TikTok, Instagram and YouTube handles together on their roster profile. Posts & Views shows the platform, handle and view count for each tracked post.",
+    answer: "Yes. Creators submit their primary handle through the onboarding link, and your team can link additional TikTok, Instagram, and YouTube handles on Creator Detail. Posts & Views shows the platform, handle, and status for each logged post.",
   },
   {
-    question: "When do view counts stop changing for a payout?",
-    answer: "Scheduled syncs update tracked posts, and you can refresh them manually. Payout Lock saves the view counts used for that payout so later views don’t change the calculation.",
+    question: "How does Posts & Views tracking work?",
+    answer: "Log approved post URLs by campaign and creator in one table so nothing gets lost in DMs. When your agency connects view sync provider API keys, you can run scheduled or manual refreshes and lock counts before exporting a payout batch.",
   },
   {
-    question: "What happens if a creator’s tax form is missing?",
+    question: "What happens if a creator's tax form is missing?",
     answer: "The creator stays on hold until your agency verifies the required form. That includes W-9 for US creators and W-8BEN for international individuals. Held creators stay out of the CSV.",
   },
   {
     question: "Who sends the money?",
-    answer: "Your agency does. Review the batch, approve it and download a Wise or Dots CSV. Your team sends the transfers through that provider and marks the batch paid in Cadence Ops.",
+    answer: "Your agency does. Review the batch, approve it, and download a Wise or Dots CSV. Your team sends the transfers through that provider and marks the batch paid in Cadence Ops.",
   },
   {
     question: "Do I have to stop using Discord and Airtable?",
@@ -28,8 +28,8 @@ export const questions = [
     answer: `Videos upload from the creator's browser straight to a private Cloudflare R2 bucket. ${workspaceTrust}`,
   },
   {
-    question: "How does Cadence stop duplicate clips?",
-    answer: "Every upload gets a unique file fingerprint. If the same file comes in again, even under a new name, Cadence blocks it so it cannot be approved and paid twice.",
+    question: "How does Cadence catch duplicate clips?",
+    answer: "Every upload gets a unique file fingerprint. If the same file comes in again, even under a new name, Cadence flags it as a duplicate upload so your team spots it before approving or paying twice.",
   },
 ];
 

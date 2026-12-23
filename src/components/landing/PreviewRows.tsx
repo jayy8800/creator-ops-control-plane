@@ -15,10 +15,10 @@ export function Roster({ compact = false }: { compact?: boolean }) {
   return (
     <div className={s.table}>
       {!compact && <Metrics items={[[money(preview.ready), "Ready"], [money(preview.held), "Auto-held"],
-        [money(preview.blocked), "Duplicate blocked"]]} />}
+        [money(preview.blocked), "Duplicate flagged"]]} />}
       {profiles.slice(0, compact ? 2 : profiles.length).map(({ handle, email, activity, amount }) => {
         const missing = handle === creator.devon;
-        const blocked = handle === creator.lena;
+        const flagged = handle === creator.lena;
         return (
           <div key={handle} className={s.row}>
             <div>
@@ -31,10 +31,10 @@ export function Roster({ compact = false }: { compact?: boolean }) {
                 <summary>Request tax form</summary>
                 <small>Draft for {handle}: Please send your W-9 for verification.</small>
               </details> :
-                <small className={blocked ? s.blocked : s.ready}>{blocked ? "Blocked at upload" : "Tax form verified · Ready"}</small>}
+                <small className={flagged ? s.blocked : s.ready}>{flagged ? "Flagged at upload" : "Tax form verified · Ready"}</small>}
             </div>
-            <strong className={missing ? s.held : blocked ? s.blocked : undefined}>
-              {money(amount)}{missing ? " held" : blocked ? " blocked" : ""}
+            <strong className={missing ? s.held : flagged ? s.blocked : undefined}>
+              {money(amount)}{missing ? " held" : flagged ? " flagged" : ""}
             </strong>
           </div>
         );
@@ -47,17 +47,17 @@ export function Posts() {
   const [fresh, setFresh] = useState(false);
   return (
     <div className={s.table}>
-      <Metrics items={[["42", "Tracked posts"], ["1.24M", "Total views"], ["2", "Stalled (0-200)"]]} />
+      <Metrics items={[["42", "Logged posts"], ["1.24M", "Sample views"], ["2", "Stalled (0-200)"]]} />
       <div className={s.toolbar}>
-        <span role="status">{fresh ? "Synced just now" : "Synced 2h ago"}</span>
+        <span role="status">{fresh ? "Sample refreshed" : "View sync ready (connect API keys)"}</span>
         <button type="button" onClick={() => setFresh(!fresh)}>
-          <RefreshCw size={15} aria-hidden />{fresh ? "Reset sample" : "Refresh now"}
+          <RefreshCw size={15} aria-hidden />{fresh ? "Reset sample" : "Preview refresh"}
         </button>
       </div>
       {preview.posts.map(({ platform, handle, views }) => (
         <div className={s.row} key={platform}>
           <div><b>{handle}</b><small className={s.platform}>{platform}</small></div>
-          <span className={views <= 200 ? s.held : s.ready}>{views <= 200 ? "Stalled" : "Tracking"}</span>
+          <span className={views <= 200 ? s.held : s.ready}>{views <= 200 ? "Stalled" : "Logged"}</span>
           <strong>{(fresh && views <= 200 ? 200 : views).toLocaleString("en-US")} views</strong>
         </div>
       ))}

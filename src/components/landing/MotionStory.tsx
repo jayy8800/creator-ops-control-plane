@@ -11,13 +11,13 @@ import s from "./MotionStory.module.css";
 
 const beats = [
   ["Intake to Roster", "One intake link fills your roster cleanly.",
-    "Creators submit their profile, tax form type, and multiple TikTok, Instagram, or YouTube handles once. Repeat video uploads get flagged at intake before anyone wastes time reviewing or paying twice."],
+    "Creators submit their profile, primary handle, and tax form details in one link, with extra handles linked on Creator Detail. Repeat video files get flagged automatically at intake before anyone reviews or pays twice."],
   ["Clip Review", "Review vertical clips without digging through DMs.",
     "Watch portrait drafts in one queue, request fixes with a clear note, or approve to queue Slack, Discord, and Airtable updates after an 8-second undo window."],
-  ["Live Posts & Views", "Track live views across every creator handle.",
-    "Scheduled syncs and manual refreshes keep YouTube, TikTok, and Instagram view counts in one table, flagging stalled 0 to 200 view posts early instead of discovering them in a broken spreadsheet."],
-  ["One-click Payout Lock", "Lock views once and export one clean payout file.",
-    "Before each payout run, lock live view counts and calculate base pay, milestones, and CPM caps in exact cents. Creators missing a W-9 or W-8BEN stay held out of the Wise or Dots CSV automatically, and cleared creators check their own portal."],
+  ["Posts & Views", "Keep approved posts ready for view tracking.",
+    "Log approved post URLs by campaign and handle in one table, flag missing or privated links early, and connect your view sync provider when you are ready to track performance alongside payouts."],
+  ["Payout Close", "Verify tax forms and export one clean payout file.",
+    "Before each payout run, lock counts and calculate base pay, milestones, and CPM caps in exact cents. Creators missing a W-9 or W-8BEN stay held out of the Wise or Dots CSV automatically, and cleared creators check their own portal."],
 ] as const;
 
 function Intake() {
@@ -25,12 +25,13 @@ function Intake() {
     <>
       <div className={s.intake}>
         <b><Link2 size={16} aria-hidden />Creator onboarding</b>
-        <span>TikTok · {creator.kai}</span><span>Instagram · {creator.kai}</span>
+        <span>Primary handle · TikTok · {creator.kai}</span>
+        <span>W-9 status · Verified</span>
       </div>
       <Roster compact />
       <div className={s.proof}>
         <p><Fingerprint size={16} aria-hidden />Verified file fingerprint</p>
-        <strong>Duplicate clip caught · $150 double-pay blocked</strong>
+        <strong>Duplicate clip flagged · $150 double-pay prevented</strong>
       </div>
     </>
   );
@@ -50,7 +51,6 @@ function Stage({ index }: { index: number }) {
 
 const desktop = "(min-width: 960px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)";
 const header = 64;
-const number = (index: number) => String(index + 1).padStart(2, "0");
 
 export default function MotionStory() {
   const track = useRef<HTMLElement>(null);
@@ -93,6 +93,7 @@ export default function MotionStory() {
           <article className={s.beat} key={pinned ? "active" : name}>
             <div>
               <div className={s.copySlot} key={index}>
+                <span className={s.eyebrow}>{name}</span>
                 <h2>{title}</h2>
                 <p>{body}</p>
                 {index === 3 && <p className={s.note}>Cadence Ops builds and checks the payout file. Your agency sends the transfers through Wise or Dots.</p>}
@@ -100,7 +101,7 @@ export default function MotionStory() {
               {pinned && <nav aria-label="Payout workflow">
                 {beats.map(([label], i) => (
                   <button type="button" aria-current={index === i ? "step" : undefined} key={label}
-                    aria-label={number(i) + " " + label} onClick={() => jump(i)}>{number(i)}</button>
+                    onClick={() => jump(i)}>{label}</button>
                 ))}
               </nav>}
             </div>

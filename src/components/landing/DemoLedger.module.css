@@ -1,18 +1,19 @@
 .ledger { font-size: var(--fs-small); line-height: var(--lh-small); container-type: inline-size; }
 .line, .gate, .exports, .portal { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .line, .gate, .portal { border-top: 1px solid var(--border-solid); padding-block: 8px; }
-.line > span:first-child { flex: 1; }
-.line b { min-width: 72px; text-align: right; }
-.held { color: var(--warning); }
-.ready { color: var(--success); }
+.line > span:first-child { flex: 1; color: var(--text); font-weight: var(--weight-medium); }
+.line b { min-width: 72px; text-align: right; color: var(--text); }
+.held { color: var(--warning); font-weight: var(--weight-semibold); }
+.ready { color: var(--success); font-weight: var(--weight-semibold); }
 .gate, .portal { flex-wrap: wrap; }
 .ledger :is(label,button,a) { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-.ledger input { width: 20px; height: 20px; accent-color: var(--success); }
-.ledger :is(button,a) { border-radius: var(--radius-8); border: 1px solid var(--border-control); padding: 8px 12px; min-width: 144px; }
+.ledger input { width: 18px; height: 18px; accent-color: var(--accent); }
+.ledger :is(button,a) { border-radius: var(--radius-8); border: 1px solid var(--border-control); background: var(--bg-raised); color: var(--text); padding: 8px 12px; min-width: 144px; font-weight: var(--weight-semibold); }
+.gate button { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 .ledger p { color: var(--text-2); font-size: var(--fs-mini); }
 .exports { margin-top: 12px; }
 .exports > * { flex: 1; }
-.exports button:disabled { border-color: var(--border-solid); }
+.exports button:disabled { border-color: var(--border-solid); background: var(--bg-subtle); color: var(--text-muted); }
 .portal { margin-top: 16px; padding-bottom: 0; }
 @container (max-width: 420px) {
   .exports, .line { flex-direction: column; align-items: stretch; }
@@ -21,5 +22,6 @@
   .gate button { width: 100%; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .ledger :is(button:enabled,a):hover { background: var(--surface-2); border-color: var(--border-control-hover); }
+  .ledger :is(button:enabled,a):hover { background: var(--surface-hover); border-color: var(--border-control-hover); }
+  .gate button:enabled:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
 }

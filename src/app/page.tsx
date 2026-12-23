@@ -6,7 +6,7 @@ import IntegrationMark from "@/components/IntegrationMark";
 import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
-import { description, title } from "@/components/landing/metadata";
+import { description, headline, title } from "@/components/landing/metadata";
 import MotionStory from "@/components/landing/MotionStory";
 import ProofStage from "@/components/landing/ProofStage";
 import LandingNav from "@/components/landing/LandingNav";
@@ -31,7 +31,7 @@ const faqJsonLd = {
   })),
 };
 
-export const viewport = { themeColor: "#08090a", colorScheme: "dark" };
+export const viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 const integrations = [
   ["slack", "Slack", "14 review alerts sent"],
@@ -43,7 +43,9 @@ const integrations = [
 function Brand() {
   return (
     <Link href="/" className={s.brand} translate="no">
-      <Image src="/cadence.svg" alt="" width={24} height={24} />
+      <span className={s.brandMark} aria-hidden="true">
+        <Image src="/cadence.svg" alt="" width={16} height={16} />
+      </span>
       Cadence Ops
     </Link>
   );
@@ -87,9 +89,9 @@ export default function LandingPage() {
       </LandingNav>
       <main id="main">
         <div className={`${s.wrap} ${s.hero}`}>
-          <h1>Stop chasing handles, views, and payout spreadsheets.</h1>
+          <h1>Stop chasing duplicate clips, <span className={s.nowrap}>W-9s,</span> and payout spreadsheets.</h1>
           <p className={s.intro}>
-            Cadence Ops gives UGC, creator, and TikTok Shop agencies one workspace to onboard <span>multi-handle</span> creators, review clips, lock live views, and export clean Wise or Dots payout files.
+            One workspace for UGC and creator agencies to onboard creators, flag duplicate uploads, run daily clip QA, hold missing W-9s, and export clean Wise or Dots payout files.
           </p>
           <Actions />
         </div>
