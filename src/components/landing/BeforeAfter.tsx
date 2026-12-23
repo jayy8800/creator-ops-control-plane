@@ -2,18 +2,22 @@
 
 import { useState } from "react";
 import { Undo2 } from "lucide-react";
-import ClipLoop from "./ClipLoop";
 import type { Review } from "./DemoLedger";
 import { creator, demoLines, money, status } from "./samplePayouts";
 import s from "./BeforeAfter.module.css";
 
 type Decision = { current: Review; previous?: Review };
 
-const manualChecks = [
-  "Find the approval in chat.",
-  "Check the payout spreadsheet.",
-  "Ask for the missing W-9.",
-];
+const comparison = [
+  ["Intake & handles", "Google Forms and DM screenshots miss backup accounts",
+    "One onboarding link saves all TikTok, Instagram, and YouTube handles to the Roster"],
+  ["Duplicate clips", "Renamed re-uploads slip into shared Drive folders",
+    "File fingerprints block duplicate clips at intake before review"],
+  ["Live views", "Broken spreadsheets spark disputes over view counts",
+    "Scheduled and manual view syncs log counts and flag 0 to 200 view stalls"],
+  ["Payout day", "Hand-checking tax forms and CSV totals under deadline pressure",
+    "Lock views once, hold missing W-9 or W-8BEN rows, and export one Wise or Dots CSV"],
+] as const;
 
 export default function BeforeAfter({ className }: { className: string }) {
   const [after, setAfter] = useState(true);
@@ -40,57 +44,49 @@ export default function BeforeAfter({ className }: { className: string }) {
 
   return (
     <section id="before-after" aria-labelledby="comparison-title" className={className}>
-      <p className={s.eyebrow}>Why agencies switch</p>
-      <h2 id="comparison-title">Close Friday without chasing anyone</h2>
-      <div className={s.demo}>
-        <div className={s.toggle} role="group" aria-label="Compare workflows">
-          {["Friday today", "With Cadence Ops"].map((choice, i) => (
-            <button type="button" key={choice} aria-pressed={after === (i === 1)}
-              onClick={() => setAfter(i === 1)}>{choice}</button>
-          ))}
-        </div>
-        <div className={s.split}>
-          <div className={s.list}>
-            {rows.map(({ clip, handle, title, amount, review, missing, cleared }, index) => (
-              <div className={s.row} key={clip} role="group" aria-label={title}>
-                <ClipLoop clip={clip} />
-                <div className={s.info}>
-                  <h3>{title}</h3>
-                  <span>{handle}</span>
-                  {after && <span data-status={cleared ? status.ready : missing ? status.held : review.current}>
-                    {missing && review.current === status.approved ? "Approved · Missing W-9" : review.current}
-                  </span>}
-                </div>
-                <b>{money(amount)}</b>
-                {after ? <div className={s.actions}>
-                  <button type="button" disabled={review.current === status.approved}
-                    onClick={() => decide(index, status.approved)}>Approve</button>
-                  <button type="button" disabled={review.current === status.held}
-                    onClick={() => decide(index, status.held)}>Hold</button>
-                  <button type="button" disabled={!review.previous} onClick={() => decide(index, "Undo")}>
-                    <Undo2 size={14} aria-hidden />Undo
-                  </button>
-                </div> : <p className={s.manual}>{manualChecks[index]}</p>}
-              </div>
+      <h2 id="comparison-title">Close every payout run without chasing anyone.</h2>
+      <div className={s.split}>
+        <div>
+          <div className={s.toggle} role="group" aria-label="Compare workflows">
+            {["4-tool week today", "With Cadence Ops"].map((choice, i) => (
+              <button type="button" key={choice} aria-pressed={after === (i === 1)}
+                onClick={() => setAfter(i === 1)}>{choice}</button>
             ))}
           </div>
+          <dl aria-live="polite">
+            {comparison.map(([label, before, withCadence]) => (
+              <div key={label}><dt>{label}</dt><dd>{after ? withCadence : before}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div className={s.demo}>
           <div className={s.summary}>
-            <span className={s.eyebrow}>Sample data</span>
-            <h3>Friday total</h3>
-            {after ? <>
-              <output aria-label="Friday total">{money(total)}</output>
-              <p>Only approved clips with verified tax forms count toward Friday’s payout.</p>
-              <button type="button" role="switch" aria-checked={verified} onClick={() => setVerified(!verified)}>
-                <span>{creator.devon}<small>W-9 verified</small></span>
-              </button>
-            </> : <>
-              <strong>Pending</strong>
-              <p>Check every approval, match each clip to a payment and chase missing forms before you can add it all up.</p>
-            </>}
+            <span>Ready to pay <small>Sample data</small></span>
+            <output aria-label="Ready to pay">{money(total)}</output>
           </div>
+          {rows.map(({ clip, handle, title, amount, review, missing, cleared }, index) => (
+            <div className={s.row} key={clip} role="group" aria-label={title}>
+              <p><b>{title}</b><span>{money(amount)}</span></p>
+              <p>{handle}<span data-status={cleared ? status.ready : missing ? status.held : review.current}>
+                {missing && review.current === status.approved ? "Tax form needed" : review.current}
+              </span></p>
+              <div className={s.actions}>
+                <button type="button" disabled={review.current === status.approved}
+                  onClick={() => decide(index, status.approved)}>Approve</button>
+                <button type="button" disabled={review.current === status.held}
+                  onClick={() => decide(index, status.held)}>Hold</button>
+                <button type="button" disabled={!review.previous} onClick={() => decide(index, "Undo")}>
+                  <Undo2 size={14} aria-hidden />Undo
+                </button>
+              </div>
+            </div>
+          ))}
+          <button type="button" className={s.gate} role="switch" aria-checked={verified} onClick={() => setVerified(!verified)}>
+            <span>{creator.devon}<small>W-9 / W-8BEN verified</small></span>
+          </button>
         </div>
       </div>
-      <p className={s.note}>Cadence Ops exports the file. Your agency sends the money.</p>
+      <p className={s.note}>Cadence Ops builds and exports the payout file. Your agency sends the money through Wise or Dots.</p>
     </section>
   );
 }

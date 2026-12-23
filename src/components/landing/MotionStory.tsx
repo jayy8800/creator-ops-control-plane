@@ -1,72 +1,54 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Files, Fingerprint, LockKeyhole } from "lucide-react";
-import { hook, portal, renamed, status } from "./samplePayouts";
-import { hookHash } from "./clipHashes";
-import ClipLoop from "./ClipLoop";
+import { Fingerprint, Link2 } from "lucide-react";
 import { storyStops } from "./motion";
-import { DemoExports, DemoLedger, type Review } from "./DemoLedger";
-import { ReviewControls } from "./ProofStage";
+import { DemoLedger } from "./DemoLedger";
+import { Player, ReviewControls } from "./ProofStage";
+import { Roster, Posts } from "./PreviewRows";
+import { creator } from "./samplePayouts";
 import s from "./MotionStory.module.css";
 
 const beats = [
-  ["The problem", "Every Friday, the same scramble.", "Two filenames. One clip. Cadence catches the duplicate before it reaches the review queue."],
-  ["One link", "One link replaces the pile.", "Creators send a video or paste a Drive link. Each clip arrives with its creator and campaign attached."],
-  ["How it works", "Follow one clip to Friday.", "An approved clip still needs a verified tax form. Held earnings stay out of the payout file."],
-  ["The result", "A calm Friday for you. Clear status for creators.", "Your team closes the batch. Creators can see their own clip status and earnings."],
+  ["Intake to Roster", "One intake link fills your roster cleanly.",
+    "Creators submit their profile, tax form type, and multiple TikTok, Instagram, or YouTube handles once. Repeat video uploads get flagged at intake before anyone wastes time reviewing or paying twice."],
+  ["Clip Review", "Review vertical clips without digging through DMs.",
+    "Watch portrait drafts in one queue, request fixes with a clear note, or approve to queue Slack, Discord, and Airtable updates after an 8-second undo window."],
+  ["Live Posts & Views", "Track live views across every creator handle.",
+    "Scheduled syncs and manual refreshes keep YouTube, TikTok, and Instagram view counts in one table, flagging stalled 0 to 200 view posts early instead of discovering them in a broken spreadsheet."],
+  ["One-click Payout Lock", "Lock views once and export one clean payout file.",
+    "Before each payout run, lock live view counts and calculate base pay, milestones, and CPM caps in exact cents. Creators missing a W-9 or W-8BEN stay held out of the Wise or Dots CSV automatically, and cleared creators check their own portal."],
 ] as const;
 
-function Uploads() {
+function Intake() {
   return (
-    <div className={s.pile}>
-      {[hook.file, renamed].map(name => (
-        <div className={s.upload} key={name}>
-          <ClipLoop clip={name === hook.file ? "hook" : "renamed"} />
-          <strong>{name}</strong>
-          <code>{hookHash}</code>
-        </div>
-      ))}
-      <span className={s.blocked}><Fingerprint size={16} />Blocked: same SHA-256</span>
-    </div>
-  );
-}
-
-function ReviewClip() {
-  const [decision, setDecision] = useState<Review>(status.review);
-  return (
-    <div className={s.review}>
-      <ClipLoop clip="packing" />
-      <ReviewControls compact value={decision} onChange={setDecision} />
-    </div>
+    <>
+      <div className={s.intake}>
+        <b><Link2 size={16} aria-hidden />Creator onboarding</b>
+        <span>TikTok · {creator.kai}</span><span>Instagram · {creator.kai}</span>
+      </div>
+      <Roster compact />
+      <div className={s.proof}>
+        <p><Fingerprint size={16} aria-hidden />Verified file fingerprint</p>
+        <strong>Duplicate clip caught · $150 double-pay blocked</strong>
+      </div>
+    </>
   );
 }
 
 function Stage({ index }: { index: number }) {
   return (
     <div className={s.stage} data-beat={index + 1}>
-      <div className={s.label}>
-        <span>{["Clip intake", "Review queue", "Friday Payout Close", "Payout file"][index]}</span>
-        Sample data
-      </div>
-      <div className={s.visual} key={index}>
-        {index === 0 && <Uploads />}
-        {index === 1 && <ReviewClip />}
-        {index === 2 && <DemoLedger checks />}
-        {index === 3 && <>
-          <DemoExports />
-          <div className={s.portal}>
-            <div><LockKeyhole size={16} /> Creator portal <span>{hook.handle}</span></div>
-            <div><Files size={16} />{hook.file}<span>{status.approved}</span></div>
-            <div>Pending payout <b>{portal.pending}</b></div>
-          </div>
-        </>}
-      </div>
+      <div className={s.label}><b>{beats[index][0]}</b>Sample data</div>
+      {index === 0 && <Intake />}
+      {index === 1 && <div className={s.review}><Player compact /><ReviewControls compact /></div>}
+      {index === 2 && <Posts />}
+      {index === 3 && <DemoLedger portal />}
     </div>
   );
 }
 
-const desktop = "(min-width: 960px) and (prefers-reduced-motion: no-preference)";
+const desktop = "(min-width: 960px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)";
 const header = 64;
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -105,24 +87,24 @@ export default function MotionStory() {
   }
 
   return (
-    <section ref={track} id="how" className={s.story} data-current={beat + 1} aria-label="From upload to Friday close">
+    <section ref={track} id="how" className={s.story} data-current={beat + 1} aria-label="From intake to payout close">
       <div className={s.pin}>
         {beats.map(([name, title, body], index) => pinned && index !== beat ? null : (
           <article className={s.beat} key={pinned ? "active" : name}>
             <div>
               <div className={s.copySlot} key={index}>
-                <span>{number(index)} / 04 · {name}</span>
                 <h2>{title}</h2>
                 <p>{body}</p>
+                {index === 3 && <p className={s.note}>Cadence Ops builds and checks the payout file. Your agency sends the transfers through Wise or Dots.</p>}
               </div>
-              {pinned && <nav aria-label="Friday workflow">
+              {pinned && <nav aria-label="Payout workflow">
                 {beats.map(([label], i) => (
                   <button type="button" aria-current={index === i ? "step" : undefined} key={label}
                     aria-label={number(i) + " " + label} onClick={() => jump(i)}>{number(i)}</button>
                 ))}
               </nav>}
             </div>
-            <Stage index={index} />
+            <Stage key={index} index={index} />
           </article>
         ))}
       </div>
