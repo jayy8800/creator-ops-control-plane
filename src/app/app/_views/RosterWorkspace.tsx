@@ -6,7 +6,7 @@ import { getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef } fro
 import { KpiCard, KpiStrip } from "@/components/ui/Kpi";
 import { InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/Icons";
 import { ArrowDown, ArrowUp, ArrowUpDown, ArrowDownRight, Link2, ListFilter, Plus, Search, Upload } from "lucide-react";
-import { platformNames, stallLabel, type summarizeHandles } from "@/lib/social-accounts";
+import { platformNames, rosterHandleCount, stallLabel, type summarizeHandles } from "@/lib/social-accounts";
 import PostStatus from "@/components/PostStatus";
 import RecordEditor from "@/components/RecordEditor";
 import { dollars, filterRoster, rosterFilters, rosterHref, rosterRows, withPacing, type Creator, type RosterFilter, type RosterRow, type Campaign } from "@/lib/roster";
@@ -72,11 +72,15 @@ export default function RosterWorkspace({ handles, submitPath, onboarding, creat
   useEffect(() => setCreators(initialCreators), [initialCreators]);
   useEffect(() => setCampaigns(initialCampaigns), [initialCampaigns]);
   const paced = useMemo(() => withPacing(creators, campaigns), [creators, campaigns]);
+  const handleTotals = paced.reduce((totals, row) => {
+    const counts = rosterHandleCount(row.handle, handles?.[row.id]);
+    return { count: totals.count + counts.count, linked: totals.linked + counts.linked, unlinked: totals.unlinked + counts.unlinked };
+  }, { count: 0, linked: 0, unlinked: 0 });
   const behind = paced.filter(row => row.behindPace).length;
   const visible = useMemo(() => filterRoster(paced, filter, query), [paced, filter, query]);
   const columns = useMemo<ColumnDef<RosterRow>[]>(() => [
     { header: "Creator", accessorKey: "handle" },
-    { header: "Handles", id: "handles", accessorFn: row => handles?.[row.id]?.count ?? 0, enableSorting: !!handles },
+    { header: "Handles", id: "handles", accessorFn: row => rosterHandleCount(row.handle, handles?.[row.id]).count, enableSorting: !!handles },
     { header: "Pays via", accessorKey: "payout_rail" },
     { header: "Clips this week", accessorKey: "approved" },
     { header: "Unpaid", accessorKey: "unpaid" },
@@ -120,9 +124,10 @@ export default function RosterWorkspace({ handles, submitPath, onboarding, creat
       <section id="creators" className="scroll-mt-32" aria-label="Creators">
         <KpiStrip className="workspace-kpis mb-5" aria-label="Roster totals">
           <KpiCard label="Creators" value={paced.length} />
-          <KpiCard label="Active handles" value={handles
-            ? Object.values(handles).reduce((sum, summary) => sum + summary.count, 0)
-            : <span role="status" className="text-sm font-medium tracking-normal">Handles unavailable</span>} />
+          <KpiCard label="Creator handles" value={handles
+            ? handleTotals.count
+            : <span role="status" className="text-sm font-medium tracking-normal">Handles unavailable</span>}
+            hint={handles ? `${handleTotals.linked} linked · ${handleTotals.unlinked} need linking` : undefined} />
           <KpiCard label="Holds / behind pace" value={paced.filter(row => row.held > 0 || row.behindPace).length} />
           <KpiCard label="Monthly retainers" value={dollars(campaigns.reduce((sum, row) => sum + row.monthly_retainer_cents, 0))} />
         </KpiStrip>
@@ -213,7 +218,7 @@ export default function RosterWorkspace({ handles, submitPath, onboarding, creat
           <tbody>
             {table.getRowModel().rows.map(({ original: row }) => {
               const summary = handles?.[row.id];
-              const count = summary?.count ?? 0;
+              const { count, unlinked } = rosterHandleCount(row.handle, summary);
               return (
                 <tr key={row.id}>
                   <th scope="row" className="roster-person">
@@ -237,6 +242,9 @@ export default function RosterWorkspace({ handles, submitPath, onboarding, creat
                         </span>;
                       })}
                     </div> : "Unavailable"}
+                    {handles && unlinked > 0 && <Link className="text-xs text-[var(--focus)] underline" href={rosterHref({ filter, q: query }, row.id) + "#handles"}>
+                      Link primary handle
+                    </Link>}
                     {summary?.stalled && <span className="cr-pill-held" title={stallLabel}>
                       Stalled<span className="sr-only">. {stallLabel}</span>
                     </span>}

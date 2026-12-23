@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { briefFields, briefSchema, parseBrief } from "@/lib/brief";
 import TaxFormSelect from "./TaxFormSelect";
 import { defaultTaxForm } from "@/lib/tax-forms";
+import { platformNames, socialPlatform } from "@/lib/social-accounts";
 import PayoutRuleFields, { validateRuleDraft, type RuleChange } from "./PayoutRuleFields";
 import { saveCampaignPayoutRule } from "@/app/app/payout-rule-actions";
 import { saveRecord } from "@/app/app/roster-actions";
@@ -223,6 +224,15 @@ export default function RecordEditor(props: Props) {
                     defaultValue={creator?.display_name}
                     className="cr-input mt-1.5 block w-full"
                   />
+                </label>
+
+                <label className="block">
+                  <span className="block text-[12px] font-semibold text-[var(--text)]">Primary platform</span>
+                  <select name="primary_platform" className="cr-input mt-1.5 block w-full" defaultValue="">
+                    <option value="">Link later</option>
+                    {socialPlatform.options.map(platform => <option key={platform} value={platform}>{platformNames[platform]}</option>)}
+                  </select>
+                  <span className="mt-1.5 block text-xs">Choose a platform to link the primary handle for tracking.</span>
                 </label>
 
                 <label className="block">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CircleCheck } from "lucide-react";
 import { onboardCreator } from "@/app/onboard/actions";
 import { taxFormNames, taxFormTypes } from "@/lib/tax-forms";
+import { platformNames, socialPlatform } from "@/lib/social-accounts";
 
 export default function CreatorOnboardForm({ agency }: { agency: string }) {
   const [result, setResult] = useState<{ ok: boolean; message: string }>();
@@ -31,11 +32,17 @@ export default function CreatorOnboardForm({ agency }: { agency: string }) {
       }
     }}>
       <input name="website" hidden tabIndex={-1} autoComplete="off" />
+      <label className="grid gap-1.5">Primary platform
+        <select className="cr-input w-full" name="primary_platform" required defaultValue="">
+          <option disabled value="">Choose platform</option>
+          {socialPlatform.options.map(platform => <option key={platform} value={platform}>{platformNames[platform]}</option>)}
+        </select>
+      </label>
       <label className="grid gap-1.5">Creator handle
         <input className="cr-input w-full" required name="handle" placeholder="@handle" maxLength={80}
           autoComplete="off" autoCapitalize="none" spellCheck={false} pattern="@?[^@\s]{1,79}" title="Enter a handle without spaces." />
       </label>
-      <label className="grid gap-1.5">Display name
+      <label className="col-span-full grid gap-1.5">Display name
         <input className="cr-input w-full" required name="display_name" maxLength={120} autoComplete="nickname" />
       </label>
       <label className="col-span-full grid gap-1.5">Email

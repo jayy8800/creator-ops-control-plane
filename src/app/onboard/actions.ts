@@ -8,10 +8,13 @@ import { intakeLimit } from "@/lib/intake-limit";
 import { creatorFields } from "@/lib/roster";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { taxFormTypes } from "@/lib/tax-forms";
+import { normalizeHandle, socialPlatform } from "@/lib/social-accounts";
+import { linkSocialAccount } from "@/lib/social-account-link";
 
 const profile = creatorFields.omit({ w9_status: true }).extend({
   legal_name: z.string().trim().max(120).optional(),
   tax_form_type: taxFormTypes,
+  primary_platform: socialPlatform.optional(),
   website: z.string().optional(),
 }).strict();
 
@@ -38,7 +41,9 @@ export async function onboardCreator(agency: unknown, input: unknown) {
   }
   const parsed = profile.safeParse(input);
   if (!parsed.success) return invalid;
-  const { handle, display_name, legal_name, email, tax_form_type, payout_rail } = parsed.data;
+  const { handle, display_name, legal_name, email, tax_form_type, payout_rail, primary_platform } = parsed.data;
+  const socialHandle = primary_platform ? normalizeHandle(primary_platform, handle) : null;
+  if (primary_platform && !socialHandle) return invalid;
   const db = getSupabaseAdmin();
   if (!db) return retry;
 
@@ -58,7 +63,16 @@ export async function onboardCreator(agency: unknown, input: unknown) {
       tax_form_type, tax_form_status: "pending",
       ...(payout_rail === "paypal" ? {} : { payout_rail }),
     });
-    if (!payee.error) return thanks;
+    if (!payee.error) {
+      if (primary_platform && socialHandle) {
+        // The pending creator and payee are saved. A handle already owned by
+        // someone else, or an unavailable tracking table, stays for agency review.
+        // Keep the same response for every profile so ownership is not disclosed.
+        await linkSocialAccount(db, { orgId, creatorId: id, platform: primary_platform, handle: socialHandle },
+          async () => id).catch(() => "failed");
+      }
+      return thanks;
+    }
 
     // Never remove an existing creator or undo an agency review.
     await db.from("creators").delete().eq("org_id", orgId).eq("id", id)

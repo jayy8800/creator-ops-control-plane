@@ -49,7 +49,7 @@ export default function CreatorDetailClient({ creator, campaigns, paid, submitPa
         <KpiCard label="Unpaid" value={dollars(row.unpaid)} />
         <KpiCard label="Held" value={<span className={row.held ? "text-[var(--warning)]" : undefined}>{dollars(row.held)}</span>} />
         <KpiCard label="Paid" value={dollars(paid)} />
-        <KpiCard label="Handles" value={handleCount ?? <span className="text-sm tracking-normal">Unavailable</span>} />
+        <KpiCard label="Linked handles" value={handleCount ?? <span className="text-sm tracking-normal">Unavailable</span>} />
         <KpiCard label="Pending review" value={row.pending} />
       </KpiStrip>
       <div className="creator-grid">
@@ -85,10 +85,12 @@ export default function CreatorDetailClient({ creator, campaigns, paid, submitPa
 
 type Handle = SocialAccount & { refresh?: { livePostId: string; configured: boolean } };
 
-export function CreatorHandles({ creatorId, accounts }: { creatorId: string; accounts: Handle[] | null }) {
+export function CreatorHandles({ creatorId, accounts, primaryHandle }: { creatorId: string; accounts: Handle[] | null; primaryHandle: string }) {
   const [adding, setAdding] = useState(false);
   const [busy, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; message: string }>();
+  const unlinked = accounts !== null && !accounts.some(account =>
+    account.handle.replace(/^@/, "").toLowerCase() === primaryHandle.replace(/^@/, "").toLowerCase());
 
   function save(action: () => Promise<{ ok: boolean; message: string }>) {
     setResult(undefined);
@@ -112,22 +114,27 @@ export function CreatorHandles({ creatorId, accounts }: { creatorId: string; acc
           {adding ? "Cancel" : <><Plus size={16} aria-hidden />Add handle</>}
         </button>}
       </div>
+      {unlinked && <p className="mb-3 text-[13px] text-[var(--text-2)]">
+        {primaryHandle} is on the creator profile. Choose its platform to link it for tracking.
+      </p>}
       {adding && <form className="mb-3 grid gap-3 sm:grid-cols-[160px_1fr_auto] sm:items-end"
         onSubmit={event => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          const platform = socialPlatform.parse(form.get("platform"));
+          const platform = socialPlatform.safeParse(form.get("platform"));
+          if (!platform.success) return;
           const handle = String(form.get("handle"));
-          save(() => addCreatorHandle({ creatorId, platform, handle }));
+          save(() => addCreatorHandle({ creatorId, platform: platform.data, handle }));
         }}>
         <label className="grid min-w-0 gap-1.5">Platform
-          <select name="platform" className="cr-input" disabled={busy}>
+          <select name="platform" className="cr-input" required defaultValue="" disabled={busy}>
+            <option value="" disabled>Choose platform</option>
             {socialPlatform.options.map(p => <option key={p} value={p}>{platformNames[p]}</option>)}
           </select>
         </label>
         <label className="grid min-w-0 gap-1.5">Handle or profile URL
           <input name="handle" className="cr-input" required maxLength={512} placeholder="@handle"
-            disabled={busy} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+            defaultValue={unlinked ? primaryHandle : ""} disabled={busy} autoComplete="off" autoCapitalize="none" spellCheck={false} />
         </label>
         <button className="cr-btn-secondary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save handle"}</button>
       </form>}

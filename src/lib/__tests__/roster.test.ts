@@ -25,6 +25,8 @@ const payees = {
   select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
   range: vi.fn(), upsert: vi.fn(),
 };
+const social = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), ilike: vi.fn().mockReturnThis(),
+  maybeSingle: vi.fn(), insert: vi.fn() };
 const db = {
   from: vi.fn().mockReturnThis(),
   upsert: vi.fn((rows: { handle: string }[], _options: unknown) => ({
@@ -40,10 +42,12 @@ const db = {
 beforeEach(() => {
   vi.clearAllMocks();
   workspace.mockResolvedValue({ db, user: { id: "owner" }, orgId: "agency" });
-  db.from.mockImplementation(table => table === "legal_payees" ? payees : db);
+  db.from.mockImplementation(table => table === "legal_payees" ? payees : table === "social_accounts" ? social : db);
   db.single.mockResolvedValue({ data: { id, handle: "@alex", display_name: "Alex" } });
   payees.range.mockResolvedValue({ data: [], count: 0 });
   payees.upsert.mockResolvedValue({ error: null });
+  social.maybeSingle.mockResolvedValue({ data: null });
+  social.insert.mockResolvedValue({ error: null });
 });
 function save(fields: Record<string, string>) {
   const form = new FormData();
@@ -62,6 +66,18 @@ describe("authenticated agency record actions", () => {
       org_id: "agency",
       owner_user_id: "owner",
     });
+  });
+  it("links a selected primary platform after saving the payee", async () => {
+    expect((await save({ ...creator, primary_platform: "youtube" })).ok).toBe(true);
+    expect(db.insert.mock.calls[0][0]).not.toHaveProperty("primary_platform");
+    expect(social.insert).toHaveBeenCalledWith({ org_id: "agency", creator_id: id, legal_payee_id: id,
+      platform: "youtube", handle: "alex", account_owner: "creator" });
+  });
+  it("reports a saved creator with an account conflict for manual resolution", async () => {
+    social.maybeSingle.mockResolvedValueOnce({ data: { id: "account", creator_id: "someoneelse" } });
+    expect(await save({ ...creator, primary_platform: "tiktok" })).toMatchObject({ ok: true,
+      message: expect.stringContaining("Link the primary handle") });
+    expect(social.insert).not.toHaveBeenCalled();
   });
   it("saves only trimmed brief fields, clears blank briefs and rejects overlong input", async () => {
     expect((await save({ ...campaign, summary: " One shot ", hook: "", avoid: "Logos" })).ok).toBe(true);
@@ -118,6 +134,14 @@ describe("authenticated agency record actions", () => {
 
 const csv = 'Kai,"Lee, ""Kai""",KAI@EXAMPLE.COM,Wise,verified';
 describe("creator imports", () => {
+  it("accepts an explicit primary platform on a legacy CSV and links it under the imported creator", async () => {
+    const input = columns.join(",") + ",primary_platform\n" + csv + ",Instagram";
+    expect(previewCreators(input)[0].creator?.primary_platform).toBe("instagram");
+    expect((await importCreators(input)).ok).toBe(true);
+    expect(social.insert).toHaveBeenCalledWith({ org_id: "agency", creator_id: "0", legal_payee_id: "0",
+      platform: "instagram", handle: "kai", account_owner: "creator" });
+    expect(previewCreators(input.replace("Instagram", "Facebook"))[0].errors).toHaveLength(1);
+  });
   it("handles headers, quoting, escaped quotes, case and line endings", () => {
     const rows = previewCreators("\uFEFF" + columns.join(",") + "\r\n" + csv + "\r\n");
     expect(rows).toHaveLength(1);

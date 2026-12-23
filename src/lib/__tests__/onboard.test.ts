@@ -13,6 +13,8 @@ const token = () => onboardPath(org)!.split("=")[1];
 const fields = { handle: " Kai ", display_name: " Kai Lee ", email: "KAI@example.org", payout_rail: "wise", tax_form_type: "w9" };
 const thanks = { ok: true, message: "Thanks, your agency will review your details." };
 const creator = vi.fn(), payee = vi.fn(), remove = vi.fn();
+const social = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), ilike: vi.fn().mockReturnThis(),
+  maybeSingle: vi.fn(), insert: vi.fn() };
 const filter = vi.fn();
 let minute = 0;
 beforeEach(() => {
@@ -23,6 +25,11 @@ beforeEach(() => {
   rpc.mockResolvedValue({ data: 0 });
   creator.mockResolvedValue({ error: null });
   payee.mockResolvedValue({ error: null });
+  social.select.mockReturnThis();
+  social.eq.mockReturnThis();
+  social.ilike.mockReturnThis();
+  social.maybeSingle.mockResolvedValue({ data: null });
+  social.insert.mockResolvedValue({ error: null });
   const query = { eq: filter, single: async () => ({ data: { owner_user_id: owner } }) };
   filter.mockReturnValue(query);
   remove.mockReturnValue(query);
@@ -30,6 +37,7 @@ beforeEach(() => {
     organizations: { select: () => query },
     creators: { insert: creator, delete: remove },
     legal_payees: { insert: payee },
+    social_accounts: social,
   })[table as string]);
 });
 afterEach(() => {
@@ -68,6 +76,22 @@ it("uses an optional legal name and omits unsupported PayPal on the payee", asyn
   expect(await onboardCreator(token(), { ...fields, payout_rail: "paypal", legal_name: " Kai LLC " })).toEqual(thanks);
   expect(payee.mock.calls[0][0].legal_name).toBe("Kai LLC");
   expect(payee.mock.calls[0][0]).not.toHaveProperty("payout_rail");
+});
+
+it("links a supplied platform to the exact new creator and payee", async () => {
+  expect(await onboardCreator(token(), { ...fields, primary_platform: "instagram" })).toEqual(thanks);
+  const id = creator.mock.calls[0][0].id;
+  expect(social.insert).toHaveBeenCalledWith({ org_id: org, creator_id: id, legal_payee_id: id,
+    platform: "instagram", handle: "kai", account_owner: "creator" });
+});
+
+it("saves the pending profile for agency review without claiming another account", async () => {
+  social.maybeSingle.mockResolvedValueOnce({ data: { id: randomUUID(), creator_id: randomUUID() } });
+  expect(await onboardCreator(token(), { ...fields, primary_platform: "instagram" })).toEqual(thanks);
+  expect(creator).toHaveBeenCalledOnce();
+  expect(payee).toHaveBeenCalledOnce();
+  expect(social.insert).not.toHaveBeenCalled();
+  expect(remove).not.toHaveBeenCalled();
 });
 
 it("never overwrites a duplicate or reveals whether the handle exists", async () => {

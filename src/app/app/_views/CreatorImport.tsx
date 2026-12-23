@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { columns, maxFileSize, previewCreators } from "@/lib/creator-csv";
 import { taxFormName } from "@/lib/tax-forms";
 import type { Creator } from "@/lib/roster";
+import { platformNames } from "@/lib/social-accounts";
 import { importCreators } from "../roster-actions";
 
 export default function CreatorImport({ handles, onClose }: {
@@ -42,11 +43,12 @@ export default function CreatorImport({ handles, onClose }: {
         </div>
       </div>
       <label className="block text-[var(--text-2)]">Paste up to 200 rows. The header is optional.
-        <code className="mt-1 block text-xs">{columns.join(", ")}, tax_form_type</code>
+        <code className="mt-1 block text-xs">{columns.join(", ")}, tax_form_type, primary_platform</code>
         <span className="mt-1 block text-xs">Optional tax_form_type accepts w9, w8ben or w8bene. A blank or omitted column defaults to W-9, including updates.</span>
+        <span className="mt-1 block text-xs">Optional primary_platform accepts tiktok, instagram or youtube. Use a header if you include the platform without a tax form column.</span>
         <textarea className="cr-input mt-3 block w-full font-mono" rows={3} disabled={busy || reading}
           value={csv} onChange={e => { setCsv(e.target.value); setNotice(""); }}
-          placeholder="@kai, Kai Lee, kai@example.com, wise, verified, w8ben" />
+          placeholder="@kai, Kai Lee, kai@example.com, wise, verified, w8ben, tiktok" />
       </label>
       {preview.length > 0 && <>
         <p className="font-medium" role="status">{preview.length - invalid - updates} new · {updates} {updates === 1 ? "update" : "updates"} · {invalid} invalid</p>
@@ -55,7 +57,7 @@ export default function CreatorImport({ handles, onClose }: {
             <div className="grid gap-1 p-3 text-xs md:grid-cols-[50px_1fr_1.2fr_1fr_auto] md:items-center" key={line}>
               <span className="font-mono text-[var(--text-2)]">#{line}</span>
               {creator ? <>
-                <span>{creator.handle} · {creator.display_name}</span>
+                <span>{creator.handle} · {creator.display_name}{creator.primary_platform && ` · ${platformNames[creator.primary_platform]}`}</span>
                 <span>{creator.email}</span>
                 <span className="capitalize">{creator.payout_rail} · {taxFormName(creator.tax_form_type)} · {creator.w9_status}</span>
                 <span>{handles.has(creator.handle) ? "Update" : "New"}</span>
