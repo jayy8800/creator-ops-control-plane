@@ -1,113 +1,103 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Fingerprint, Link2 } from "lucide-react";
-import { storyStops } from "./motion";
-import { DemoLedger } from "./DemoLedger";
-import { Player, ReviewControls } from "./ProofStage";
-import { Roster, Posts } from "./PreviewRows";
-import { creator } from "./samplePayouts";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { Check, Copy, FileVideo, Link2, Users } from "lucide-react";
+import { hookHash } from "./clipHashes";
+import { sampleClips } from "./sampleDesk";
 import s from "./MotionStory.module.css";
 
 const beats = [
-  ["Intake to Roster", "One intake link fills your roster cleanly.",
-    "Creators submit their profile, primary handle, and tax form details in one link, with extra handles linked on Creator Detail. Repeat video files get flagged automatically at intake before anyone reviews or pays twice."],
-  ["Clip Review", "Review vertical clips without digging through DMs.",
-    "Watch portrait drafts in one queue, request fixes with a clear note, or approve to queue Slack, Discord, and Airtable updates after an 8-second undo window."],
-  ["Posts & Views", "Keep approved posts ready for view tracking.",
-    "Log approved post URLs by campaign and handle in one table, flag missing or privated links early, and connect your view sync provider when you are ready to track performance alongside payouts."],
-  ["Payout Close", "Verify tax forms and export one clean payout file.",
-    "Before each payout run, lock counts and calculate base pay, milestones, and CPM caps in exact cents. Creators missing a W-9 or W-8BEN stay held out of the Wise or Dots CSV automatically, and cleared creators check their own portal."],
+  ["Roster", "Creators start with one handle. Link their other TikTok, Instagram and YouTube accounts to the same profile. An exact file match flags a repeat upload for review."],
+  ["Daily QA", "Use J and K to move between clips, Space to pause and F to focus a note. Approve a draft or ask for changes. You get eight seconds to undo a decision."],
+  ["Posts & Views", "View tracking needs a linked post and a configured provider. When you save a draft, eligible view counts lock against the campaign’s performance rules."],
+  ["Payout Close", "Missing W-9 or W-8BEN paperwork can put a creator on hold. Approve the batch and export only cleared recipients. Your agency sends the transfers."],
 ] as const;
 
-function Intake() {
-  return (
-    <>
-      <div className={s.intake}>
-        <b><Link2 size={16} aria-hidden />Creator onboarding</b>
-        <span>Primary handle · TikTok · {creator.kai}</span>
-        <span>W-9 status · Verified</span>
-      </div>
-      <Roster compact />
-      <div className={s.proof}>
-        <p><Fingerprint size={16} aria-hidden />Verified file fingerprint</p>
-        <strong>Duplicate clip flagged · $150 double-pay prevented</strong>
-      </div>
-    </>
-  );
+function Roster() {
+  return <div className={s.data}>
+    <h3><Users size={18} aria-hidden />@devon.ugc</h3>
+    {["TikTok", "Instagram", "YouTube"].map((name, i) => (
+      <div key={name}><span>{name}</span><b>{["@devon.ugc", "@devon.studio", "@devonshorts"][i]}</b><Check size={16} aria-label="Linked" /></div>
+    ))}
+    <h3><FileVideo size={18} aria-hidden />Upload check</h3>
+    {sampleClips.map(row => <div key={row.file}><span>{row.file}</span><code>fp:{hookHash}</code></div>)}
+    <p className={s.flag}><Copy size={15} aria-hidden />Exact file match flagged for review</p>
+  </div>;
 }
 
-function Stage({ index }: { index: number }) {
-  return (
-    <div className={s.stage} data-beat={index + 1}>
-      <div className={s.label}><b>{beats[index][0]}</b>Sample data</div>
-      {index === 0 && <Intake />}
-      {index === 1 && <div className={s.review}><Player compact /><ReviewControls compact /></div>}
-      {index === 2 && <Posts />}
-      {index === 3 && <DemoLedger portal />}
-    </div>
-  );
+function Posts() {
+  return <div className={s.data}>
+    <h3><Link2 size={18} aria-hidden />@devon.ugc · TikTok</h3>
+    <div><span>Post views</span><code>48,200</code></div>
+    <div><span>Milestone reached</span><code>40,000 views</code></div>
+    <h3>Campaign payout rule</h3>
+    <div><span>Approved clip</span><code>$150.00</code></div>
+    <div><span>View milestone</span><code>+ $100.00</code></div>
+    <div className={s.total}><b>Eligible on approval</b><code>$250.00</code></div>
+    <p>Sample counts with a provider connected.</p>
+  </div>;
 }
 
-const desktop = "(min-width: 960px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)";
-const header = 64;
+const ease = [0.23, 1, 0.32, 1] as const;
 
-export default function MotionStory() {
+export default function MotionStory({ review, ledger }: { review: ReactNode; ledger: ReactNode }) {
   const track = useRef<HTMLElement>(null);
+  const [current, setCurrent] = useState(0);
   const [pinned, setPinned] = useState(false);
-  const [beat, setBeat] = useState(0);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start 64px", "end end"] });
+  const scaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const step = useTransform(scrollYProgress, n => Math.max(0, Math.min(3, Math.floor(n * 4))));
+  useMotionValueEvent(step, "change", n => { if (pinned) setCurrent(n); });
 
   useEffect(() => {
-    const media = matchMedia(desktop);
-    const section = track.current!;
-    function update() {
-      if (!media.matches) return;
-      const { top, height } = section.getBoundingClientRect();
-      const progress = (header - top) / Math.max(1, height - innerHeight + header);
-      setBeat(storyStops.reduce((current, stop, i) => progress >= stop ? i : current, 0));
-    }
+    const media = matchMedia("(min-width: 960px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)");
     function sync() {
       setPinned(media.matches);
-      update();
+      if (media.matches) setCurrent(step.get());
     }
     sync();
     media.addEventListener("change", sync);
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, { passive: true });
-    return () => {
-      media.removeEventListener("change", sync);
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update);
-    };
-  }, []);
+    return () => media.removeEventListener("change", sync);
+  }, [step]);
 
-  function jump(index: number) {
+  function choose(index: number) {
+    if (!pinned) return setCurrent(index);
     const { top, height } = track.current!.getBoundingClientRect();
-    scrollTo({ top: scrollY + top - header + Math.max(1, height - innerHeight + header) * (storyStops[index] + 0.01), behavior: "instant" });
+    scrollTo({ top: scrollY + top - 64 + (height - innerHeight + 64) * (index + 0.25) / 4, behavior: "instant" });
   }
 
   return (
-    <section ref={track} id="how" className={s.story} data-current={beat + 1} aria-label="From intake to payout close">
+    <section id="workflow" ref={track} className={s.story} aria-labelledby="flow-title">
       <div className={s.pin}>
-        {beats.map(([name, title, body], index) => pinned && index !== beat ? null : (
-          <article className={s.beat} key={pinned ? "active" : name}>
-            <div>
-              <div className={s.copySlot} key={index}>
-                <span className={s.eyebrow}>{name}</span>
-                <h2>{title}</h2>
-                <p>{body}</p>
-                {index === 3 && <p className={s.note}>Cadence Ops builds and checks the payout file. Your agency sends the transfers through Wise or Dots.</p>}
-              </div>
-              {pinned && <nav aria-label="Payout workflow">
-                {beats.map(([label], i) => (
-                  <button type="button" aria-current={index === i ? "step" : undefined} key={label}
-                    onClick={() => jump(i)}>{label}</button>
-                ))}
-              </nav>}
-            </div>
-            <Stage key={index} index={index} />
-          </article>
-        ))}
+        <div className={s.copy}>
+          <h2 id="flow-title">From first upload to payout close.</h2>
+          <div className={s.steps} role="group" aria-label="Workflow steps">
+            {pinned && <span className={s.track}><motion.span style={{ scaleY }} /></span>}
+            {beats.map(([name], i) => (
+              <button key={name} aria-pressed={current === i} onClick={() => choose(i)} aria-controls="flow-frame">
+                {current === i && <motion.span layoutId="active-step" transition={{ duration: reduced ? 0 : .22, ease }} />}
+                <b>{name}</b>
+              </button>
+            ))}
+          </div>
+          <p>{beats[current][1]}</p>
+        </div>
+        <div id="flow-frame" className={s.frame}>
+          <div className={s.bar}><b>{beats[current][0]}</b>Sample data</div>
+          <div className={s.body}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div key={current} data-step={current}
+                initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: reduced ? 0 : -8, pointerEvents: "none" }}
+                transition={{ duration: reduced ? 0 : .22, ease }}>
+                {[<Roster key="roster" />, review, <Posts key="posts" />, ledger][current]}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          {current === 3 && <p>0% payout fee from Cadence Ops. Provider fees may apply.</p>}
+        </div>
       </div>
     </section>
   );
