@@ -4,12 +4,12 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { animateMini as animate } from "motion/react";
 import { DURATION_REVEAL, EASE_OUT, REVEAL_OFFSET_Y } from "./motion";
 
-const Playback = createContext({ paused: false, toggle: () => {} });
+const Playback = createContext(true);
 export const usePlayback = () => useContext(Playback);
 
 export default function Reveal({ className, children }: { className: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
 
   useEffect(() => {
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,12 +33,12 @@ export default function Reveal({ className, children }: { className: string; chi
           { ease: EASE_OUT, duration: DURATION_REVEAL });
       }
     }, { threshold: viewport.amount });
-    root.current?.querySelectorAll("main > section:not(#how), #stack").forEach(section => observer.observe(section));
+    root.current?.querySelectorAll("main > section:not(#how)").forEach(section => observer.observe(section));
     return () => observer.disconnect();
   }, [paused]);
 
   return (
-    <Playback.Provider value={{ paused, toggle: () => setPaused(value => !value) }}>
+    <Playback.Provider value={paused}>
       <div ref={root} className={className} data-paused={paused}>{children}</div>
     </Playback.Provider>
   );

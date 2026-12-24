@@ -1016,6 +1016,13 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - A local PostgREST fixture wrote the actual campaign save payloads into temporary PGlite tables. A $3,000 retainer, $75 base and $300 bonus stored 300000, 7500 and 30000 cents. Default performance base pay stored 7500 cents. No hosted database access or migrations.
 - Next step is review of B5-2. B5-3 covers Payout Close and the Chase Queue on its own branch. Shared log sync is pending Google Docs access.
 
+## 2026-12-23 · B5-5 landing overhaul
+
+- Rebuilt the public landing page around the approved headline, five sample workspace views, integration activity, four workflow steps, interactive comparison, FAQ and closing trust statement. The sample controls and CSV downloads run locally. Existing shared sample exports remain intact.
+- All 570 tests, standalone typecheck and production build passed on the branch from 7fc7ce7. Impeccable reported only the accepted Geist exception. Minimum sampled contrast was 5.70:1 for text and 3.35:1 for active control borders.
+- Playwright checked the dark page at 1440, 1280, 1024, 768 and 390px and reduced motion at 1440, 390 and 320px. Normal runs had zero console errors, CSP violations and page overflow. Tested the skip link, both videos, the eight-second undo window, story navigation in both directions, refresh, holds, form verification and both CSV files. Also exercised an intentionally failed media load in isolation. Local captures are in `screenshots-landing/B5-5/`.
+- Next step is review of the B5-5 PR. Confirm the approved onboarding copy before merging. The current self-serve form collects one handle, while the ticket describes collecting several at once. No onboarding implementation was changed. Shared log sync is pending Google Docs access.
+
 ## 2026-12-23 · P0 workspace and primary handle recovery
 
 - Started `fix/cadence-p0-workspace` from production `main` at `7fc7ce7` in a separate local Git worktree. PR #16 remains held on its own landing branch and is being addressed separately in Jay's Astra 6.3 terminal.

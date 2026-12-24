@@ -49,3 +49,20 @@ export const rows = [
 export const payoutRows = rows.filter(row => "detail" in row);
 export const readyCount = rows.filter(row => row.status === status.ready).length;
 export const heldCount = rows.filter(row => row.status === status.held).length;
+// Landing previews only. Existing shared fixtures above also power the sign-in page.
+export const preview = {
+  ready: 4850, held: 920, blocked: 150, missingForm: 420,
+  retainer: 18000, costs: 7380,
+  posts: [
+    { platform: "TikTok", handle: creator.kai, views: 142400, clip: hook.title, cost: kaiPay },
+    { platform: "Instagram", handle: creator.ari, views: 48900, clip: packing.title, cost: ariPay },
+    { platform: "YouTube", handle: creator.maya, views: 118, clip: phone.title, cost: demoLines[2].amount },
+  ],
+} as const;
+
+export const profiles = [
+  { handle: creator.kai, email: "kai.creates@example.test", activity: "4 clips · 142K views", amount: kaiPay },
+  { handle: creator.devon, email: "devon.williams.creative@example.test", activity: "Missing W-9", amount: preview.missingForm },
+  { handle: creator.ari, email: "ari.ugc@example.test", activity: "Packing demo · 48,900 views", amount: ariPay },
+  { handle: creator.lena, email: "lena.films@example.test", activity: "Duplicate clip caught", amount: preview.blocked },
+] as const;
