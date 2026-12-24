@@ -1,152 +1,101 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
-import IntegrationMark from "@/components/IntegrationMark";
-import BeforeAfter from "@/components/landing/BeforeAfter";
-import Faq, { questions } from "@/components/landing/Faq";
-import Reveal from "@/components/landing/Reveal";
+import { ArrowDown, ArrowRight, Plus } from "lucide-react";
+import { Demo, LandingMotion } from "@/components/landing/Demo";
 import { description, headline, title } from "@/components/landing/metadata";
-import MotionStory from "@/components/landing/MotionStory";
-import ProofStage from "@/components/landing/ProofStage";
-import LandingNav from "@/components/landing/LandingNav";
-import LandingMenu from "@/components/LandingMenu";
 import s from "./landing.module.css";
 
 export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
+  title: { absolute: title }, description,
   alternates: { canonical: "/" },
   openGraph: { title, description, url: "/", siteName: "Cadence Ops", type: "website" },
   twitter: { card: "summary_large_image", title, description },
 };
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: questions.map(({ question, answer }) => ({
-    "@type": "Question",
-    name: question,
-    acceptedAnswer: { "@type": "Answer", text: answer },
+const questions = [
+  ["Can I manage several handles for one creator?",
+    "Yes. A creator enters a primary handle and platform on the onboarding form. Your agency can link more TikTok, Instagram and YouTube accounts to the same creator in Roster."],
+  ["What counts as a duplicate?",
+    "Cadence Ops flags exact file matches, even when the filename changes. You review the match in Daily QA and decide whether to reject it. Re-edited clips can have different fingerprints."],
+  ["How does view tracking work?",
+    "Posts & Views needs a linked post and a configured provider for its platform. Scheduled refreshes also require a sync job. For campaigns with performance rules, saving a payout draft locks the eligible view counts used to calculate pay."],
+  ["Who checks the tax forms?",
+    "Your agency verifies the paperwork and records W-9, W-8BEN or W-8BEN-E status. Choosing a form during onboarding does not verify it. Creators on tax hold stay out of the CSV."],
+  ["Does Cadence Ops send payments?",
+    "Your agency approves the batch, downloads a Wise or Dots CSV and sends the transfers through that provider. Cadence Ops charges a 0% payout fee. Your payment provider may charge its own fees."],
+  ["Can I send review updates to my team?",
+    "Connect Slack, Discord or Airtable to share review decisions after the eight-second undo window. You can retry failed deliveries in Connections."],
+];
+
+const faq = {
+  "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: questions.map(([name, text]) => ({
+    "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text },
   })),
 };
 
-export const viewport = { themeColor: "#ffffff", colorScheme: "light" };
-
-const integrations = [
-  ["slack", "Slack", "14 review alerts sent"],
-  ["discord", "Discord", "Creator status updates live"],
-  ["airtable", "Airtable", "28 approved clips synced"],
-  ["wise", "Wise & Dots", "Last batch CSV: 12 creators ready"],
-] as const;
-
 function Brand() {
-  return (
-    <Link href="/" className={s.brand} translate="no">
-      <span className={s.brandMark} aria-hidden="true">
-        <Image src="/cadence.svg" alt="" width={16} height={16} />
-      </span>
-      Cadence Ops
-    </Link>
-  );
+  return <Link href="/" className={s.brand} translate="no">
+    <Image src="/cadence.svg" alt="" width={26} height={26} />Cadence Ops
+  </Link>;
 }
 
-function SectionLinks() {
-  return (
-    <>
-      <a href="#how">How it works</a>
-      <a href="#before-after">Before &amp; after</a>
-      <a href="#faq">FAQ</a>
-    </>
-  );
-}
-
-function Actions() {
-  return (
-    <div className={s.actions}>
-      <Link href="/signup" className={s.primary}>Create agency workspace <ArrowRight size={18} aria-hidden /></Link>
-      <a href="#how" className={s.secondary}>See a payout close</a>
-    </div>
-  );
+function Signup() {
+  return <Link href="/signup" className={s.primary}>Create agency workspace <ArrowRight size={17} aria-hidden /></Link>;
 }
 
 export default function LandingPage() {
   return (
-    <Reveal className={s.page}>
-      <a className={s.skip} href="#main">Skip to content</a>
-      <LandingNav>
-        <div className={s.wrap}>
-          <Brand />
-          <nav aria-label="Main" className={s.desktopLinks}>
-            <SectionLinks />
-          </nav>
-          <div className={s.account}>
-            <Link href="/login">Sign in</Link>
-            <div className={s.workspace}><Link href="/signup" className={s.primary}>Create agency workspace</Link></div>
-            <LandingMenu><SectionLinks /></LandingMenu>
+    <LandingMotion>
+      <div className={s.page}>
+        <a className={s.skip} href="#main">Skip to content</a>
+        <header className={s.header}>
+          <div className={s.wrap}>
+            <Brand />
+            <nav aria-label="Main">
+              <a href="#workflow">How it works</a>
+              <Link href="/guides">Guides</Link>
+              <a href="#faq">FAQ</a>
+            </nav>
+            <div className={s.account}><Link href="/login">Sign in</Link><Signup /></div>
           </div>
-        </div>
-      </LandingNav>
-      <main id="main">
-        <div className={`${s.wrap} ${s.hero}`}>
-          <h1>Stop chasing duplicate clips, <span className={s.nowrap}>W-9s,</span> and payout spreadsheets.</h1>
-          <p className={s.intro}>
-            One workspace for UGC and creator agencies to onboard creators, flag duplicate uploads, run daily clip QA, hold missing W-9s, and export clean Wise or Dots payout files.
-          </p>
-          <Actions />
-        </div>
-        <div id="proof-stage-slot"><ProofStage /></div>
-        <section id="stack" className={`${s.wrap} ${s.integrations}`} aria-labelledby="stack-title">
-          <div><h2 id="stack-title">Works with your existing stack</h2><span>Sample data</span></div>
-          <ul>
-            {integrations.map(([mark, name, activity]) => (
-              <li key={mark}>
-                <strong><IntegrationMark name={mark} />{mark === "wise" && <IntegrationMark name="dots" />}{name}</strong>
-                {activity}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <MotionStory />
-        <BeforeAfter className={s.wrap} />
-        <Faq className={s.wrap} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
-        <section id="get-started" className={`${s.wrap} ${s.end}`} aria-labelledby="closing-title">
-          <h2 id="closing-title">Close every payout run with nothing to double check.</h2>
-          <p className={s.intro}>Keep Slack, Discord, and Airtable. Load sample agency data in one click and walk a clip from upload to payout CSV.</p>
-          <Link href="/signup" className={s.primary} data-skip-reveal>
-            Create agency workspace <ArrowRight size={18} aria-hidden />
-          </Link>
-        </section>
-      </main>
-      <footer className={s.wrap}>
-        <div className={s.footerBrand}>
-          <Brand />
-          <p>Operated by Jasmeet (Jay) Singh in Ontario, Canada. Cadence Ops exports payout files for Wise and Dots; your agency sends the transfers.</p>
-          <p>© 2026 Cadence Ops</p>
-        </div>
-        <nav aria-label="Product">
-          <strong>Product</strong>
-          <SectionLinks />
-          <Link href="/guides">Guides</Link>
-          <Link href="/changelog">Changelog</Link>
-        </nav>
-        <nav aria-label="Creators">
-          <strong>Creators</strong>
-          <Link href="/submit">Submit a clip</Link>
-          <Link href="/portal" prefetch={false}>Creator portal</Link>
-        </nav>
-        <nav aria-label="Account">
-          <strong>Account</strong>
-          <Link href="/login">Sign in</Link>
-          <Link href="/signup">Create agency workspace</Link>
-        </nav>
-        <nav aria-label="Legal">
-          <strong>Legal</strong>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-        </nav>
-      </footer>
-    </Reveal>
+        </header>
+        <main id="main" className={s.wrap}>
+          <div className={s.hero}>
+            <h1>{headline}</h1>
+            <p>{description}</p>
+            <div className={s.actions}>
+              <Signup />
+              <a href="#hero-desk">Try live payout desk <ArrowDown size={16} aria-hidden /></a>
+            </div>
+          </div>
+          <Demo />
+          <section id="faq" className={s.faq} aria-labelledby="questions">
+            <h2 id="questions">Frequently asked questions</h2>
+            <div>{questions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}<Plus size={19} aria-hidden /></summary>
+                <p>{answer}</p>
+              </details>
+            ))}</div>
+          </section>
+          <section className={s.end}>
+            <h2>Take your first batch from review to payout.</h2>
+            <p>Load sample data or bring your own roster. Your agency stays in control of the transfers.</p>
+            <Signup />
+          </section>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }} />
+        </main>
+        <footer className={s.wrap}>
+          <div><Brand /><p>Operated by Jasmeet (Jay) Singh in Ontario, Canada.</p></div>
+          <nav aria-label="Product">
+            <a href="#workflow">How it works</a><Link href="/guides">Guides</Link><Link href="/changelog">Changelog</Link>
+          </nav>
+          <nav aria-label="Creators"><Link href="/submit">Submit a clip</Link><Link prefetch={false} href="/portal">Creator portal</Link></nav>
+          <nav aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
+        </footer>
+      </div>
+    </LandingMotion>
   );
 }

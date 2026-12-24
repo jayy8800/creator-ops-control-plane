@@ -1,0 +1,120 @@
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  background: var(--shell);
+  box-shadow: var(--bevel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: .875rem;
+}
+.desk:focus-visible { outline: 2px solid var(--control); outline-offset: 4px; }
+.desk > div + div { border-left: 1px solid var(--line); }
+.desk > div > h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0 24px;
+  height: 56px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.0625rem;
+  letter-spacing: -.02em;
+}
+.desk h2 svg { color: var(--body); }
+.desk h2 span { margin-left: auto; color: var(--meta); font-size: .8125rem; font-weight: 400; letter-spacing: normal; }
+.review {
+  display: grid;
+  grid-template-columns: minmax(0, clamp(166px, 21svh, 216px)) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 20px 24px;
+  font-size: .875rem;
+}
+.monitor { border-radius: 8px; overflow: hidden; background: var(--well); }
+.monitor video { display: block; width: 100%; aspect-ratio: 9/16; object-fit: contain; cursor: pointer; }
+.transport, .keys, .choices button, .choices small, .approve, .back, .breakdown p, .note, .money div,
+.holds div, .holds dt, .entries > div, .exports, .exports a, .toast { display: flex; align-items: center; }
+.transport { padding-right: 12px; gap: 8px; background: #000; font: 400 .75rem var(--mono); }
+.transport button { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+.monitor :is(button,input):focus-visible { outline-offset: -3px; }
+.transport input { flex: 1; width: 100%; height: 44px; accent-color: var(--ink); cursor: pointer; }
+.retry { height: 44px; width: 100%; }
+.queue { display: grid; grid-template-columns: minmax(0,1fr); align-content: space-between; align-self: stretch; gap: 12px; }
+.keys { gap: 6px; color: var(--meta); font-size: .75rem; }
+.queue kbd { font: 500 .75rem/1.5 var(--mono); border-radius: 4px; padding: 2px 6px; color: var(--body); background: var(--well); border: 1px solid var(--line); }
+.keys kbd:last-child { margin-left: 8px; }
+.choices { display: grid; gap: 8px; }
+.choices button { position: relative; isolation: isolate; gap: 12px; text-align: left; padding: 12px; border-radius: 8px; font-weight: 500; }
+.selected { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--well); border: 1px solid var(--control); }
+.choices img { width: 36px; height: 48px; object-fit: cover; border-radius: 4px; }
+.choices small { color: var(--body); font-size: .8125rem; gap: 6px; margin-top: 4px; font-weight: 400; }
+.choices small:has(svg) { color: var(--accent); }
+.choices button > svg { margin-left: auto; color: var(--meta); }
+.choices .flag, .choices small.flag:has(svg), .breakdown .flag { color: var(--coral); }
+.breakdown { color: var(--body); line-height: 1.8; }
+.breakdown p { justify-content: space-between; }
+.breakdown span { color: var(--ink); font: 500 .875rem var(--mono); }
+.approve, .back, .exports a, .toast { justify-content: center; gap: 8px; min-height: 44px; font-weight: 600; border-radius: 8px; }
+.approve { color: var(--canvas); background: var(--ink); }
+.note { gap: 8px; flex-wrap: wrap; color: var(--body); }
+.note input { width: 100%; height: 44px; border-radius: 8px; background: var(--well); padding-inline: 12px; color: var(--ink); border: 1px solid var(--control); }
+.note input::placeholder { color: var(--meta); }
+.ledger {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(100% - 56px);
+  padding: 20px 24px;
+  gap: 16px;
+  font-size: .875rem;
+  container-type: inline-size;
+}
+.money p { color: var(--body); }
+.money div { flex-wrap: wrap; column-gap: 16px; color: var(--accent); font: 500 .875rem var(--mono); }
+.amount { font-size: clamp(1.875rem, 10cqi, 2.75rem); font-weight: 500; letter-spacing: -.055em; }
+.holds div, .entries > div { justify-content: space-between; gap: 8px; min-height: 36px; }
+.holds dt { gap: 8px; color: var(--body); }
+.holds dd, .entries span { font-family: var(--mono); }
+.holds div:first-child :is(svg,dd) { color: var(--amber); }
+.holds div:last-child :is(svg,dd) { color: var(--coral); }
+.entries { padding-top: 12px; border-top: 1px solid var(--line); }
+.entries b { flex: 1; font-weight: 500; }
+.entries span { min-width: 84px; text-align: right; }
+.entries small { color: var(--body); font-size: .75rem; padding: 4px 8px; border-radius: 6px; }
+.entries small[data-ready="true"], .toast { color: #6EE7B7; background: #0B261E; }
+.entries small[data-hold] { color: #FDE68A; background: #291D0B; }
+.exports { gap: 12px; }
+.exports a, .back { flex: 1; border: 1px solid var(--control); color: var(--ink); }
+.toast { scroll-margin-bottom: 16px; position: relative; padding-inline: 12px; overflow: hidden; font-weight: 500; }
+.toast button { margin-left: auto; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.toast::after { content: ""; position: absolute; bottom: 0; left: 0; height: 2px; width: 100%; background: var(--accent); transform-origin: left; animation: countdown 8s linear forwards; }
+@keyframes countdown { to { transform: scaleX(0); } }
+@media (hover: hover) and (pointer: fine) {
+  .approve:hover { background: white; }
+  .exports a:hover, .back:hover, .choices button:hover { background: var(--well); border-color: var(--body); }
+}
+@media (max-width: 1060px) {
+  .review, .ledger { gap: 12px; padding: 16px; }
+  .desk > div > h2 { padding-inline: 16px; }
+}
+@media (max-width: 920px) {
+  .desk { grid-template-columns: minmax(0,1fr); max-width: 680px; margin: auto; }
+  .desk > div + div { border-left: none; border-top: 1px solid var(--line); }
+}
+@media (max-width: 620px) {
+  .review { grid-template-columns: 42% minmax(0,1fr); padding: 12px; }
+  .queue { gap: 8px; }
+  .choices button { padding: 8px; }
+  .choices img, .choices button > svg, .keys { display: none; }
+  .choices small, .breakdown, .breakdown span { font-size: .75rem; }
+  .transport { padding-right: 8px; gap: 4px; }
+  .desk > div > h2 { font-size: 1rem; height: 48px; }
+  .ledger { height: auto; }
+}
+@media (max-width: 365px) {
+  .ledger { padding: 12px; }
+  .entries span { min-width: 0; }
+  .entries > div, .choices button, .exports a { font-size: .75rem; }
+  .choices small svg { display: none; }
+  .transport span { display: none; }
+  .breakdown p { flex-wrap: wrap; }
+}
