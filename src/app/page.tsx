@@ -6,10 +6,9 @@ import IntegrationMark from "@/components/IntegrationMark";
 import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
-import { description, title } from "@/components/landing/metadata";
+import { description, headline, title } from "@/components/landing/metadata";
 import MotionStory from "@/components/landing/MotionStory";
 import ProofStage from "@/components/landing/ProofStage";
-import Features from "@/components/landing/Features";
 import LandingNav from "@/components/landing/LandingNav";
 import LandingMenu from "@/components/LandingMenu";
 import s from "./landing.module.css";
@@ -32,14 +31,21 @@ const faqJsonLd = {
   })),
 };
 
-export const viewport = { themeColor: "#08090a", colorScheme: "dark" };
+export const viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
-const integrations = ["slack", "discord", "airtable", "wise", "dots"] as const;
+const integrations = [
+  ["slack", "Slack", "14 review alerts sent"],
+  ["discord", "Discord", "Creator status updates live"],
+  ["airtable", "Airtable", "28 approved clips synced"],
+  ["wise", "Wise & Dots", "Last batch CSV: 12 creators ready"],
+] as const;
 
 function Brand() {
   return (
     <Link href="/" className={s.brand} translate="no">
-      <Image src="/cadence.svg" alt="" width={24} height={24} />
+      <span className={s.brandMark} aria-hidden="true">
+        <Image src="/cadence.svg" alt="" width={16} height={16} />
+      </span>
       Cadence Ops
     </Link>
   );
@@ -49,7 +55,7 @@ function SectionLinks() {
   return (
     <>
       <a href="#how">How it works</a>
-      <a href="#features">Features</a>
+      <a href="#before-after">Before &amp; after</a>
       <a href="#faq">FAQ</a>
     </>
   );
@@ -59,7 +65,7 @@ function Actions() {
   return (
     <div className={s.actions}>
       <Link href="/signup" className={s.primary}>Create agency workspace <ArrowRight size={18} aria-hidden /></Link>
-      <a href="#how" className={s.secondary}>See a Friday close</a>
+      <a href="#how" className={s.secondary}>See a payout close</a>
     </div>
   );
 }
@@ -67,7 +73,7 @@ function Actions() {
 export default function LandingPage() {
   return (
     <Reveal className={s.page}>
-      <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
+      <a className={s.skip} href="#main">Skip to content</a>
       <LandingNav>
         <div className={s.wrap}>
           <Brand />
@@ -76,36 +82,38 @@ export default function LandingPage() {
           </nav>
           <div className={s.account}>
             <Link href="/login">Sign in</Link>
-            <div className={s.workspace}><Link href="/signup" className={s.primary}>Create workspace</Link></div>
+            <div className={s.workspace}><Link href="/signup" className={s.primary}>Create agency workspace</Link></div>
             <LandingMenu><SectionLinks /></LandingMenu>
           </div>
         </div>
       </LandingNav>
       <main id="main">
         <div className={`${s.wrap} ${s.hero}`}>
-          <p className={s.audience}>For UGC, creator and TikTok Shop agencies</p>
-          <h1>Every Friday payout, backed by proof.</h1>
+          <h1>Stop chasing duplicate clips, <span className={s.nowrap}>W-9s,</span> and payout spreadsheets.</h1>
           <p className={s.intro}>
-            Cadence Ops checks each clip, holds anyone not ready to be paid and hands you the Wise or Dots payout file.
+            One workspace for UGC and creator agencies to onboard creators, flag duplicate uploads, run daily clip QA, hold missing W-9s, and export clean Wise or Dots payout files.
           </p>
           <Actions />
         </div>
         <div id="proof-stage-slot"><ProofStage /></div>
-        <MotionStory />
-        <div id="stack" className={`${s.wrap} ${s.integrations}`}>
-          <ul aria-label="Works with">
-            {integrations.map(mark => (
-              <li key={mark} data-integration={mark}><IntegrationMark name={mark} />{mark[0].toUpperCase() + mark.slice(1)}</li>
+        <section id="stack" className={`${s.wrap} ${s.integrations}`} aria-labelledby="stack-title">
+          <div><h2 id="stack-title">Works with your existing stack</h2><span>Sample data</span></div>
+          <ul>
+            {integrations.map(([mark, name, activity]) => (
+              <li key={mark}>
+                <strong><IntegrationMark name={mark} />{mark === "wise" && <IntegrationMark name="dots" />}{name}</strong>
+                {activity}
+              </li>
             ))}
           </ul>
-        </div>
+        </section>
+        <MotionStory />
         <BeforeAfter className={s.wrap} />
-        <Features className={s.wrap} />
         <Faq className={s.wrap} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
         <section id="get-started" className={`${s.wrap} ${s.end}`} aria-labelledby="closing-title">
-          <h2 id="closing-title"><span>Send Friday money with nothing to double check.</span></h2>
-          <p className={s.intro}>Keep Slack, Discord and Airtable. Load sample data in one click.</p>
+          <h2 id="closing-title">Close every payout run with nothing to double check.</h2>
+          <p className={s.intro}>Keep Slack, Discord, and Airtable. Load sample agency data in one click and walk a clip from upload to payout CSV.</p>
           <Link href="/signup" className={s.primary} data-skip-reveal>
             Create agency workspace <ArrowRight size={18} aria-hidden />
           </Link>
@@ -114,6 +122,7 @@ export default function LandingPage() {
       <footer className={s.wrap}>
         <div className={s.footerBrand}>
           <Brand />
+          <p>Operated by Jasmeet (Jay) Singh in Ontario, Canada. Cadence Ops exports payout files for Wise and Dots; your agency sends the transfers.</p>
           <p>© 2026 Cadence Ops</p>
         </div>
         <nav aria-label="Product">
@@ -130,7 +139,7 @@ export default function LandingPage() {
         <nav aria-label="Account">
           <strong>Account</strong>
           <Link href="/login">Sign in</Link>
-          <Link href="/signup">Create workspace</Link>
+          <Link href="/signup">Create agency workspace</Link>
         </nav>
         <nav aria-label="Legal">
           <strong>Legal</strong>
