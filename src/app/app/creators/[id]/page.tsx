@@ -113,7 +113,7 @@ export default async function CreatorDetail({ params, searchParams }: {
       <Link className="detail-link mb-2" href={rosterHref(await searchParams)}><ArrowLeft size={16} aria-hidden />Back to Roster</Link>
       <CreatorDetailClient submitPath={intakePath(orgId)} creator={row} campaigns={campaigns} paid={paid}
         handleCount={handles?.length} history={history}>
-        <CreatorHandles creatorId={id} accounts={handles ?? null} />
+        <CreatorHandles creatorId={id} accounts={handles ?? null} primaryHandle={creator.handle} />
         <section aria-labelledby="clips" className="mt-6">
           <div className="flex items-center justify-between">
             <h2 id="clips" className="text-lg font-semibold">Clips</h2>

@@ -37,6 +37,13 @@
   font-size: 13px;
   font-weight: 500;
 }
+@media (max-width: 1023px) {
+  .workspace-nav {
+    scrollbar-width: none;
+  }
+  .workspace-nav::-webkit-scrollbar { display: none; }
+  .workspace-link { white-space: nowrap; }
+}
 @media (hover: hover) and (pointer: fine) {
   .workspace-link:hover { color: var(--text); background: var(--surface-2); }
 }
@@ -129,6 +136,18 @@
 .qa-filters button[aria-pressed="true"] { color: var(--text); border-color: var(--focus); }
 .qa-filters span { color: var(--text-muted); }
 .qa-filters button[aria-pressed="true"] span { color: var(--focus); }
+@media (max-width: 1023px) {
+  .qa-filters {
+    flex-wrap: wrap;
+    gap: 0 16px;
+    overflow: visible;
+    min-width: 0;
+  }
+  .qa-filters button {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
 .qa-toast {
   position: fixed;
   z-index: 40;

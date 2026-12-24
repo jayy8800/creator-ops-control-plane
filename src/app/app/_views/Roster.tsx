@@ -14,7 +14,7 @@ export default async function Roster(query: RosterQuery = {}) {
   const results = await Promise.all([
     rosterProfiles(context),
     readPages((a, b) => db.from("social_accounts")
-      .select("creator_id,platform,last_post_views,stall_flagged", { count: "exact" })
+      .select("creator_id,platform,handle,last_post_views,stall_flagged", { count: "exact" })
       .eq("org_id", orgId).not("creator_id", "is", null).order("id").range(a, b))
       .then(summarizeHandles).catch(() => null),
     readPages((a, b) => db.from("video_submissions")

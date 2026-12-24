@@ -28,6 +28,12 @@ function render(rows = creators) {
   return renderToStaticMarkup(React.createElement(RosterWorkspace, { creators: rows, campaigns: [] }));
 }
 
+it("shows three recorded handles even when none have a linked platform account", () => {
+  const html = renderToStaticMarkup(React.createElement(RosterWorkspace, { creators, campaigns: [], handles: {} }));
+  expect(html).toMatch(/Creator handles<\/dt><dd[^>]*>3<\/dd><dd[^>]*>0 linked · 3 need linking/);
+  expect(html.match(/Link primary handle/g)).toHaveLength(3);
+});
+
 it("leads with the creator, labels balances and shows each W-9 state once per person", () => {
   const html = render();
   expect(html).toMatch(/<thead.*Creator.*Pays via.*Clips this week.*Unpaid.*Tax form.*Portal email.*<\/thead>/);

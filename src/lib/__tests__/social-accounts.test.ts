@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, expect, it, vi } from "vitest";
 import { addCreatorHandle, removeCreatorHandle } from "@/app/app/social-account-actions";
-import { isStalled, normalizeHandle, showStall, socialPlatform, summarizeHandles } from "../social-accounts";
+import { isStalled, normalizeHandle, rosterHandleCount, showStall, socialPlatform, summarizeHandles } from "../social-accounts";
+import { linkSocialAccount } from "../social-account-link";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 vi.mock("../session", () => ({ workspace: async () => ({ db, orgId, user: { id: owner } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -46,6 +48,28 @@ it("counts only attached accounts and honors the stored stall flag within the in
   const row = { creator_id: creatorId, last_post_views: 0, stall_flagged: true };
   expect(summarizeHandles([row, { ...row, last_post_views: 201 }, { ...row, creator_id: null }]))
     .toEqual({ [creatorId]: { count: 2, stalled: true } });
+});
+
+it("counts recorded primary handles without pretending they are linked or counting them twice", () => {
+  const row = { creator_id: creatorId, platform: "instagram" as const, last_post_views: null, stall_flagged: false };
+  expect(rosterHandleCount("@Kai")).toEqual({ count: 1, linked: 0, unlinked: 1 });
+  const different = summarizeHandles([{ ...row, handle: "kai.studio" }]);
+  expect(rosterHandleCount("@Kai", different[creatorId])).toEqual({ count: 2, linked: 1, unlinked: 1 });
+  const same = summarizeHandles([{ ...row, handle: "@KAI" }, { ...row, handle: "kai.studio" }]);
+  expect(rosterHandleCount("@Kai", same[creatorId])).toEqual({ count: 2, linked: 2, unlinked: 0 });
+});
+
+it("automatic linking does not claim an existing unassigned account or write a duplicate", async () => {
+  const target = { orgId, creatorId, platform: "tiktok" as const, handle: "kai" };
+  const payee = vi.fn(async () => creatorId);
+  const client = db as unknown as SupabaseClient;
+  social_accounts.maybeSingle.mockResolvedValueOnce({ data: { ...account, creator_id: null } });
+  expect(await linkSocialAccount(client, target, payee)).toBe("conflict");
+  expect(payee).not.toHaveBeenCalled();
+  expect(social_accounts.update).not.toHaveBeenCalled();
+  social_accounts.maybeSingle.mockResolvedValueOnce({ data: account });
+  expect(await linkSocialAccount(client, target, payee)).toBe("already-linked");
+  expect(social_accounts.insert).not.toHaveBeenCalled();
 });
 
 it("creates the shared-ID payee when missing, with no stall or health writes", async () => {

@@ -9,6 +9,8 @@ import { payeeForms, savePayeeForms } from "@/lib/payee-forms";
 import { creatorFields, missingTargetColumns, w9Change } from "@/lib/roster";
 import { previewCreators, csvLimit } from "@/lib/creator-csv";
 import { workspace } from "@/lib/session";
+import { normalizeHandle, socialPlatform } from "@/lib/social-accounts";
+import { linkSocialAccount } from "@/lib/social-account-link";
 
 const cents = z
   .string()
@@ -27,6 +29,7 @@ const blank = z.literal("").transform(() => null);
 const schema = z.discriminatedUnion("kind", [
   creatorFields.extend({
     kind: z.literal("creator"), id, payout_rail: creatorFields.shape.payout_rail.optional(),
+    primary_platform: z.union([socialPlatform, z.literal("").transform(() => undefined)]).optional(),
     default_campaign_id: blank.or(z.string().uuid()).optional(),
     weekly_clip_target: blank.or(target).optional(),
   }).strict(),
@@ -68,6 +71,10 @@ export async function saveRecord(
   }
   const { kind, id, ...values } = parsed.data;
   const creator = parsed.data.kind === "creator" ? parsed.data : null;
+  const platform = creator?.primary_platform;
+  const socialHandle = platform && creator ? normalizeHandle(platform, creator.handle) : null;
+  if (platform && !socialHandle) return { ok: false, message: "Enter a valid handle for the selected platform." };
+  if ("primary_platform" in values) delete values.primary_platform;
   const forms = creator ? await payeeForms(context) : null;
   let previousHandle: string | undefined;
   let alreadyVerified = false;
@@ -109,11 +116,18 @@ export async function saveRecord(
           ? "That handle is already in this agency."
           : "Could not save this record. Refresh and try again.",
     };
+  let needsLink = false;
   if (creator && forms) {
     const tax_form_type = creator.tax_form_type ?? forms.type({ id: data.id, handle: previousHandle ?? creator.handle });
     const saved = await savePayeeForms(context, forms, [{ ...creator, id: data.id, previousHandle, tax_form_type, alreadyVerified }]);
     if (!saved) return formError;
     Object.assign(values, { tax_form_type, w9_status: creator.w9_status });
+    if (platform && socialHandle) {
+      const payeeId = forms.find({ id: data.id, handle: previousHandle ?? creator.handle })?.id ?? data.id;
+      const linked = await linkSocialAccount(db, { orgId, creatorId: data.id, platform, handle: socialHandle },
+        async () => payeeId).catch(() => "failed");
+      needsLink = linked !== "linked" && linked !== "already-linked";
+    }
   }
   revalidatePath("/app", "layout");
   revalidatePath("/portal");
@@ -121,7 +135,7 @@ export async function saveRecord(
     ok: true,
     saved: { ...values, id: data.id, ...("client_name" in values
       ? { agencyToken: campaignAgency(orgId, values.client_name) } : {}) },
-    message: id
+    message: needsLink ? "Creator saved. Link the primary handle from Creator Detail to finish setup." : id
       ? "Changes saved."
       : kind === "creator"
         ? "Creator added."
@@ -170,7 +184,19 @@ export async function importCreators(csv: string) {
   if (error || !data || data.length !== rows.length) return { ok: false, message: "Import failed. Check your file and try again." };
   const saved = data.map(({ id, handle }) => ({ ...requested.get(handle)!, id }));
   if (!await savePayeeForms(context, forms, saved)) return formError;
+  let needLinks = 0;
+  for (const creator of saved) {
+    const platform = creator.primary_platform;
+    if (!platform) continue;
+    const handle = normalizeHandle(platform, creator.handle);
+    if (!handle) continue; // The preview validates this before any write.
+    const payeeId = forms.find(creator)?.id ?? creator.id;
+    const linked = await linkSocialAccount(db, { orgId, creatorId: creator.id, platform, handle },
+      async () => payeeId).catch(() => "failed");
+    if (linked !== "linked" && linked !== "already-linked") needLinks++;
+  }
   revalidatePath("/app", "layout");
   revalidatePath("/portal");
-  return { ok: true, saved, message: `Imported ${values.length} creator${values.length === 1 ? "" : "s"}.` };
+  return { ok: true, saved, message: `Imported ${values.length} creator${values.length === 1 ? "" : "s"}.` +
+    (needLinks ? ` ${needLinks} need handle linking in Creator Detail.` : "") };
 }

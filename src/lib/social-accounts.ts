@@ -36,17 +36,29 @@ export function showStall(account: Metrics) {
   return account.stall_flagged && isStalled(account.last_post_views);
 }
 
-export function summarizeHandles(rows: (Metrics & { creator_id: string | null; platform?: Platform })[]) {
-  type Summary = { count: number; stalled: boolean; platforms?: Platform[] };
-  const summaries: Record<string, Summary> = {};
+type HandleSummary = { count: number; stalled: boolean; platforms?: Platform[]; handles?: string[] };
+
+export function summarizeHandles(rows: (Metrics & { creator_id: string | null; platform?: Platform; handle?: string })[]) {
+  const summaries: Record<string, HandleSummary> = {};
   for (const row of rows) {
     if (!row.creator_id) continue;
-    const summary: Summary = summaries[row.creator_id] ??= { count: 0, stalled: false };
+    const summary: HandleSummary = summaries[row.creator_id] ??= { count: 0, stalled: false };
     summary.count++;
     if (row.platform && !summary.platforms?.includes(row.platform)) {
       (summary.platforms ??= []).push(row.platform);
     }
+    if (row.handle) (summary.handles ??= []).push(row.handle);
     summary.stalled ||= showStall(row);
   }
   return summaries;
+}
+
+// A roster profile may have a primary handle before a platform account exists.
+// Count the recorded handle once, but never represent it as a linked account.
+export function rosterHandleCount(primaryHandle: string, summary?: HandleSummary) {
+  const linked = summary?.count ?? 0;
+  const primary = primaryHandle.trim().replace(/^@/, "").toLowerCase();
+  const primaryLinked = summary?.handles?.some(handle => handle.replace(/^@/, "").toLowerCase() === primary);
+  const unlinked = primary && !primaryLinked ? 1 : 0;
+  return { count: linked + unlinked, linked, unlinked };
 }
